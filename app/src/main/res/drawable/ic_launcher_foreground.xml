@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Foreground layer of the adaptive launcher icon: the same knight silhouette used by the
+    reference app's inline SVG brand mark, redrawn as a vector at 108dp with the standard
+    72dp safe zone (the visible circle of an adaptive icon is the central 66-72dp).
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Knight body, scaled up from the reference 24x24 path and centred. -->
+    <path
+        android:fillColor="#F2F7F4"
+        android:pathData="M36,82h36v-4a18,18 0 0,0 -13.5,-17.4l9,-18 9,9 13.5,9 -4.5,18 -13.5,4.5 4.5,22.5h-45z"
+        android:strokeWidth="0" />
+
+    <!-- Mane / ear detail from the reference mark. -->
+    <path
+        android:fillColor="#10C96B"
+        android:pathData="M60,34c13.5,-4.5 22.5,-13.5 22.5,-22.5 -9,0 -18,4.5 -22.5,13.5z" />
+
+    <!-- Eye dot. -->
+    <path
+        android:fillColor="#0C1610"
+        android:pathData="M72,40m-3,0a3,3 0 1,1 6,0a3,3 0 1,1 -6,0" />
+</vector>

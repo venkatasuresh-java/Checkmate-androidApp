@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The reference app is dark-only, so there is deliberately no values-night variant: Compose
+    draws every surface from ui/theme/Color.kt and the board palettes come from a user setting.
+    These platform themes only need to (a) remove the action bar, (b) set the window background
+    to the app's outer colour so there is no white flash on cold start, and (c) host the splash.
+
+    Parent is the platform Theme.Material, not a Material Components theme, so the app does not
+    need the com.google.android.material dependency purely to satisfy a resource reference.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <style name="Theme.CheckMate" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg_app</item>
+        <item name="android:statusBarColor">@color/bg_outer</item>
+        <item name="android:navigationBarColor">@color/bg_outer</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <!-- Added in API 27, and Lint's NewApi check does fire for theme items, so with minSdk 24 the
+             version gate has to be stated explicitly. tools:targetApi declares the item intentional.
+             The value is also what Theme.Material.NoActionBar already defaults to, so platforms below
+             27 lose nothing by ignoring it. -->
+        <item
+            name="android:windowLightNavigationBar"
+            tools:targetApi="27">false</item>
+        <!-- Compose owns all drawing; the decor window needs no title or action bar. -->
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+        <!-- Keep the board still while the keyboard opens for player names. -->
+        <item name="android:windowSoftInputMode">adjustResize</item>
+    </style>
+
+    <!--
+        Applied to MainActivity in the manifest; hands off to Theme.CheckMate once the icon
+        is dismissed via installSplashScreen(). If you would rather skip the splash library,
+        point MainActivity's android:theme straight at Theme.CheckMate and remove the
+        splashscreen dependency.
+    -->
+    <style name="Theme.CheckMate.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/bg_app</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/bg_app</item>
+        <item name="postSplashScreenTheme">@style/Theme.CheckMate</item>
+    </style>
+
+</resources>

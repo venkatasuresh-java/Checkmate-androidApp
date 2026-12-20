@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Only the handful of colours the platform needs before Compose takes over: window
+    background, status bar and the splash screen. Every in-app colour is defined in
+    ui/theme/Color.kt, because the four board palettes switch at runtime from a persisted
+    setting and cannot be expressed as static resource references.
+-->
+<resources>
+    <color name="bg_outer">#080D0A</color>
+    <color name="bg_app">#0C1610</color>
+    <color name="accent_green">#10C96B</color>
+    <color name="splash_icon_tint">#10C96B</color>
+</resources>

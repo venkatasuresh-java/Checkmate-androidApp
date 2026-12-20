@@ -1,0 +1,27 @@
+# Gradle
+.gradle/
+build/
+app/build/
+engine/build/
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# SDK path is machine-specific and must never be committed
+local.properties
+
+# Keystores: never commit signing material
+*.jks
+*.keystore
+
+# Misc
+.DS_Store
+ 
+problems.md 
+checkmate_local_2_player_chess.html 
+.claude/ 
+.cursor/

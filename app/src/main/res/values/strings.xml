@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CheckMate</string>
+    <string name="checkmate_title">CheckMate</string>
+
+    <!-- Home -->
+    <string name="resume_game">Resume game</string>
+    <string name="continue_match">Continue</string>
+    <string name="new_local_match">New Local Match</string>
+    <string name="player_setup">Player setup</string>
+    <string name="time_control">Time control</string>
+    <string name="white_player_default">Player 1 (White)</string>
+    <string name="black_player_default">Player 2 (Black)</string>
+    <string name="white_placeholder">White player</string>
+    <string name="black_placeholder">Black player</string>
+    <string name="swap_sides">Swap sides</string>
+    <string name="start_match">Start match</string>
+    <string name="custom_timer">Custom timer</string>
+    <string name="custom_timer_value">Custom (%1$s min)</string>
+    <string name="unlimited">Unlimited</string>
+    <string name="minutes_short">%1$d min</string>
+
+    <string name="human_vs_ai">Human vs AI</string>
+    <string name="coming_soon">Coming soon</string>
+    <!-- The card stays exactly as the reference drew it: visible, locked, COMING SOON. The copy no
+         longer advertises a beta that is never named, because the engine it describes (:engine —
+         move generation, SAN/PGN, perft-verified rules) is already built and shipped. It says what
+         exists and what does not: the engine is in the app, an opponent mode is not. -->
+    <string name="human_vs_ai_body">The chess engine is already built into this app — the same one that validates every move and writes your PGN. An opponent mode is not wired to it yet.</string>
+    <!-- Spoken for the whole locked card in place of its pieces (🤖, COMING SOON, 🔒), which are
+         separate text nodes and would otherwise be read as fragments with no hint that the card
+         cannot be used. See HomeScreen.LockedAiCard. -->
+    <string name="human_vs_ai_locked">Human vs AI — coming soon, not selectable</string>
+
+    <string name="white_to_move">White to move</string>
+    <string name="black_to_move">Black to move</string>
+
+    <!-- Game -->
+    <string name="check">Check!</string>
+    <string name="review_mode">Review mode</string>
+    <string name="pause_and_exit">Pause and exit</string>
+    <string name="toggle_sound">Toggle sound</string>
+    <string name="flip_board">Flip board</string>
+    <string name="undo">Undo</string>
+    <string name="offer_draw">Offer draw</string>
+    <string name="resign">Resign</string>
+    <string name="confirm_move">Confirm move?</string>
+    <string name="cancel">Cancel</string>
+    <string name="confirm">Confirm</string>
+    <string name="review_prev">Previous</string>
+    <string name="review_next">Next</string>
+    <string name="review_exit">Exit</string>
+    <string name="move_index">Move %1$d / %2$d</string>
+    <string name="captured_none">No captures</string>
+    <string name="material_advantage">+%1$d</string>
+    <string name="infinite_clock">∞</string>
+    <string name="white_side">(White)</string>
+    <string name="black_side">(Black)</string>
+
+    <!-- Promotion -->
+    <string name="promote_pawn">Promote pawn</string>
+    <string name="choose_a_piece">Choose a piece</string>
+    <string name="promote_to">Promote to %1$s</string>
+    <string name="piece_queen">Queen</string>
+    <string name="piece_rook">Rook</string>
+    <string name="piece_bishop">Bishop</string>
+    <string name="piece_knight">Knight</string>
+
+    <!-- Outcomes -->
+    <string name="result_checkmate">Checkmate!</string>
+    <string name="result_stalemate">Stalemate</string>
+    <string name="result_draw">Draw!</string>
+    <string name="result_timeout">Timeout</string>
+    <string name="result_resignation">Resignation</string>
+    <string name="outcome_white_won">White won</string>
+    <string name="outcome_black_won">Black won</string>
+    <string name="outcome_draw">Draw</string>
+
+    <string name="wins_by_checkmate">%1$s wins by checkmate</string>
+    <string name="wins_on_time">%1$s wins on time</string>
+    <string name="wins_by_resignation">%1$s wins by resignation</string>
+    <string name="drawn_by_stalemate">Game drawn by stalemate</string>
+    <string name="drawn_by_agreement">Game drawn by mutual agreement</string>
+    <string name="drawn_insufficient_material">Game drawn — insufficient material</string>
+    <string name="drawn_fifty_move">Game drawn by the 50-move rule</string>
+    <string name="drawn_threefold">Game drawn by threefold repetition</string>
+    <string name="drawn_agreement_short">Draw by agreement</string>
+    <string name="drawn_timeout_dead">Draw — neither side can mate before the flag</string>
+
+    <string name="modal_moves_and_time">Moves: %1$d • Time remaining: %2$s</string>
+    <string name="new_game">New game</string>
+    <string name="review_board">Review board</string>
+    <string name="go_home">Home</string>
+
+    <!-- Dialogs -->
+    <string name="offer_draw_title">Offer draw</string>
+    <string name="offer_draw_message">Both players agree to a draw?</string>
+    <string name="resign_title">Resign match</string>
+    <string name="resign_message">%1$s, are you sure you want to resign?</string>
+    <string name="custom_timer_title">Custom timer</string>
+    <string name="custom_timer_message">Enter minutes per player (1 to 180):</string>
+    <string name="custom_timer_invalid">Enter a whole number between 1 and 180</string>
+    <string name="clear_history_title">Clear history</string>
+    <string name="clear_history_message">Delete all local match records and statistics?</string>
+
+    <!-- History -->
+    <string name="game_history">Game history</string>
+    <!-- Spoken by the filter button. It names the filter in force, because the button itself is the
+         only control whose effect is invisible until the user taps it. -->
+    <string name="filter_by_outcome_desc">Filter by outcome. Showing %1$s</string>
+    <string name="show_all">Show all</string>
+    <string name="history_loading">Loading your matches…</string>
+    <string name="total_games">Total games: %1$d</string>
+    <string name="white_wins">White wins: %1$d</string>
+    <string name="black_wins">Black wins: %1$d</string>
+    <string name="draws">Draws: %1$d</string>
+    <string name="filter_all">All</string>
+    <string name="filter_white_won">White won</string>
+    <string name="filter_black_won">Black won</string>
+    <string name="filter_draw">Draw</string>
+    <string name="filter_label">Showing: %1$s</string>
+    <!-- Kept: GameScreen and ReviewScreen use this for a review with no plies. -->
+    <string name="no_matches_found">No matches found.</string>
+    <string name="no_matches_found_for">No %1$s matches</string>
+    <string name="history_empty_title">No games yet</string>
+    <string name="history_empty_body">Finished matches appear here with their result, time control and a replay.</string>
+    <!-- Plural because the footer is read aloud with the real row count: a single finished match must
+         not announce "last 1 local matches". The trailing bullet separates it from the Clear-history
+         control, matching the reference's `.history-footer` text node. -->
+    <plurals name="showing_last_matches">
+        <item quantity="one">Showing your last %1$d local match •</item>
+        <item quantity="other">Showing your last %1$d local matches •</item>
+    </plurals>
+    <string name="clear_history">Clear history</string>
+    <string name="review_action">Review</string>
+    <plurals name="moves_count">
+        <item quantity="one">%1$d move</item>
+        <item quantity="other">%1$d moves</item>
+    </plurals>
+    <string name="players_vs">%1$s (W) vs %2$s (B)</string>
+    <string name="outcome_and_reason">%1$s • %2$s</string>
+
+    <!-- Rules -->
+    <string name="how_to_play">How to play</string>
+    <string name="bookmark_rules">Bookmark rules</string>
+    <string name="rules_bookmarked">Rules bookmarked</string>
+    <string name="cat_basics">Basics</string>
+    <string name="cat_pieces">Piece moves</string>
+    <string name="cat_special">Special rules</string>
+    <string name="cat_endgame">Endgame</string>
+
+    <string name="rule_board_title">The chessboard and setup</string>
+    <string name="rule_board_body">Played on an 8×8 grid with 64 squares. White always moves first. Each player starts with 16 pieces: 8 pawns, 2 knights, 2 bishops, 2 rooks, 1 queen and 1 king.</string>
+    <string name="rule_tag_setup">Setup basics</string>
+
+    <string name="rule_movement_title">Piece movement</string>
+    <string name="rule_pawn_move">Pawn: moves forward one square, or two on its first move; captures diagonally one square forward.</string>
+    <string name="rule_knight_move">Knight: jumps in an L-shape, two squares in one direction and one perpendicular, and can leap over pieces.</string>
+    <string name="rule_slider_move">Bishop and rook: bishops slide diagonally; rooks slide horizontally or vertically any number of squares.</string>
+    <string name="rule_qk_move">Queen and king: the queen combines rook and bishop movement; the king moves one square in any direction.</string>
+
+    <string name="rule_special_title">Special moves</string>
+    <string name="rule_castling">Castling: move the king two squares toward a rook and hop the rook over the king. Requires neither piece to have moved, an empty path, and no passing through check.</string>
+    <string name="rule_en_passant">En passant: a pawn captures an adjacent enemy pawn that has just advanced two squares, as if it had moved only one.</string>
+    <string name="rule_promotion">Pawn promotion: reaching the final rank promotes the pawn to a queen, rook, bishop or knight of your choice.</string>
+
+    <string name="rule_check_title">Check and checkmate</string>
+    <string name="rule_check">Check: the king is under direct attack and must be escaped immediately.</string>
+    <string name="rule_checkmate">Checkmate: the king is under attack with no legal escape. The game ends at once.</string>
+    <string name="rule_stalemate">Stalemate: no legal moves available and the king is not in check. The result is a draw.</string>
+
+    <string name="rule_draws_title">Ways to draw</string>
+    <string name="rule_draws_body">Draws occur by stalemate, mutual agreement, threefold repetition, the 50-move rule, or insufficient material.</string>
+
+    <!-- Settings -->
+    <string name="settings">Settings</string>
+    <string name="group_gameplay">Gameplay</string>
+    <string name="group_audio_haptics">Audio and haptics</string>
+    <string name="group_appearance">Appearance</string>
+    <string name="group_preferences">Preferences and about</string>
+
+    <string name="opt_auto_flip">Auto-flip board</string>
+    <string name="opt_auto_flip_desc">Rotate the board after each turn in two-player mode</string>
+    <string name="opt_move_confirm">Move confirmation</string>
+    <string name="opt_move_confirm_desc">Tap confirm before a move is played</string>
+    <string name="opt_legal_moves">Show legal moves</string>
+    <string name="opt_legal_moves_desc">Highlight valid squares when a piece is selected</string>
+    <string name="opt_sound">Sound effects</string>
+    <string name="opt_sound_desc">Move, check and game-over sounds</string>
+    <string name="opt_haptics">Haptic feedback</string>
+    <string name="opt_haptics_desc">Vibrate on moves and captures</string>
+
+    <string name="board_theme">Board theme</string>
+    <string name="theme_forest">Forest green</string>
+    <string name="theme_wood">Classic wood</string>
+    <string name="theme_slate">Dark slate</string>
+    <string name="theme_blue">Midnight blue</string>
+    <string name="piece_style">Piece style</string>
+    <string name="piece_style_value">Neo-classic • standard 2D</string>
+
+    <string name="default_time_control">Default time control</string>
+    <string name="reset_statistics">Reset statistics</string>
+    <string name="app_version">App version</string>
+    <string name="app_version_value">v%1$s</string>
+
+    <!-- Move list (SAN) -->
+    <string name="move_list_title">Moves</string>
+    <string name="move_list_toggle">Show move list</string>
+    <string name="share_pgn">Share PGN</string>
+    <string name="pgn_copied">PGN copied to the clipboard</string>
+    <string name="share_chooser_title">Share game scoresheet</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_board_description">Chess board, %1$d by %1$d squares</string>
+    <string name="cd_square">%1$s, %2$s</string>
+    <string name="cd_square_empty">empty</string>
+    <string name="cd_square_legal">%1$d legal moves</string>
+    <string name="cd_nav_history">Game history</string>
+    <string name="cd_nav_rules">Rules</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_settings">Settings</string>
+
+    <!-- Errors -->
+    <string name="error_no_saved_game">No saved game to resume</string>
+    <string name="error_saved_game_incompatible">The saved game could not be restored</string>
+</resources>

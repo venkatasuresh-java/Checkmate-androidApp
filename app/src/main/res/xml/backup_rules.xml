@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Allow auto-backup of the database and preferences so match history and settings survive a
+    device transfer. Nothing else is needed: this app stores no accounts, tokens or loose files, so
+    an allow-list of database + sharedpref is the whole policy. (An <exclude> for a path no <include>
+    covers is a no-op, and Lint reports it as "not in an included path".)
+-->
+<full-backup-content>
+    <include domain="database" path="." />
+    <include domain="sharedpref" path="." />
+</full-backup-content>

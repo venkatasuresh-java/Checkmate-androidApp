@@ -445,6 +445,27 @@ class GameSession(
         }
     }
 
+    /**
+     * Settle a match whose clock reached zero while nobody was looking at the board.
+     *
+     * Resuming charges the away-gap to whichever side was running (see
+     * [com.developersstop.checkmate.domain.ChessClock.loadSaved]), so a flag can fall between
+     * sessions rather than during a move. Returns null when both clocks still have time, which is
+     * the common case and lets the caller resume the match untouched.
+     *
+     * This is the resume-time counterpart of the `clock.flaggedSide()` branch in
+     * [classifyAndAct] and must be used instead of [resign] for a flagged clock: [resign] writes a
+     * `Resignation` row and always hands the game to the opponent, while a flag fall is a
+     * `Timeout` whose result depends on whether the side still on the clock has mating force
+     * (decision D3).
+     */
+    fun resolveSavedFlagFall(): MatchResult? {
+        if (phase != MatchPhase.ACTIVE) return null
+        val flagged = clock.flaggedSide() ?: return null
+        handleFlagFall(flagged)
+        return result
+    }
+
     /** Toggle board orientation, as `flipBoard` did. */
     fun flipBoard() {
         flipped = !flipped

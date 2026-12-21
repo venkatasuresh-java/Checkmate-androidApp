@@ -135,7 +135,15 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
             _notices.tryEmit(MatchNotice.SavedGameIncompatible)
             return false
         }
+
+        // [ChessClock.loadSaved] charges the away-gap to the side that was running, so the flag may
+        // already have dropped. Settle it before the first publish so the board is not handed to the
+        // player as if it were still playable, and record the result afterwards: a match decided in
+        // the background has to reach history exactly like one decided on screen, otherwise it would
+        // disappear from the history screen entirely.
+        val decidedByTime = restored.resolveSavedFlagFall()
         adopt(restored, startClock = true)
+        if (decidedByTime != null) finishMatch(decidedByTime)
         return true
     }
 
@@ -188,10 +196,8 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         )
         built.restoreRepetition(snapshot.repetition)
 
-        // A resumed match already in a terminal position should not silently offer moves.
-        if (clock.flaggedSide() != null) {
-            built.resign()
-        }
+        // A flag that fell while the app was closed is settled by the caller, not here, because the
+        // caller also has to record the decided match in history — see [resumeSavedMatch].
         return built
     }
 

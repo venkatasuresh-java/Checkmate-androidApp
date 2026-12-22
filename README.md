@@ -398,21 +398,22 @@ CheckMate/
 **Note:** The project tree lists manually maintained source and configuration files. Generated files, IDE metadata, build outputs, local SDK configuration and downloaded wrapper binaries are intentionally omitted.
 
 ---
-
 ## 📸 Screenshots
 
-Screenshots of the application can be added here to demonstrate the main screens and gameplay experience.
+### 🏠 Home Screen
+![Home Screen](screenshots/home-screen.jpeg)
 
-Suggested screenshots:
+### ♟️ Chess Game
+![Chess Game](screenshots/game-screen.jpeg)
 
-- Home screen.
-- Chess game screen.
-- Game settings.
-- Game history.
-- Game review screen.
+### ⚙️ Game Settings
+![Game Settings](screenshots/game-settings.jpeg)
 
-<!-- Add screenshots here when available. -->
+### 📜 Game History
+![Game History](screenshots/game-history.jpeg)
 
+### 🔍 Game Review
+![Game Review](screenshots/game-review.jpeg)
 ---
 
 ## ⚙️ Installation & Setup

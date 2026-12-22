@@ -10,6 +10,9 @@
 ![Offline](https://img.shields.io/badge/Network-Offline-brightgreen)
 
 ---
+
+## 📌 About the Project
+
 **CheckMate** is an offline Android chess application built with Kotlin and Jetpack Compose. It provides a complete local chess-playing experience with legal move validation, game clocks, move history, game review, and customizable settings.
 
 The project uses a modular architecture with a separate pure Kotlin chess engine responsible for chess rules and move generation.
@@ -33,6 +36,7 @@ The application works offline and stores game information locally on the device.
 - Multiple game clock configurations.
 - Game review and move replay.
 - Modular architecture separating the UI and chess engine.
+- Documented roadmap for future feature development.
 
 ---
 
@@ -48,9 +52,9 @@ The application works offline and stores game information locally on the device.
 - Check and checkmate detection.
 - Stalemate detection.
 - Draw detection:
-   - Threefold repetition.
-   - Fifty-move rule.
-   - Insufficient material.
+  - Threefold repetition.
+  - Fifty-move rule.
+  - Insufficient material.
 - Resignation and draw offers.
 
 ### ⏱️ Game Clock
@@ -94,24 +98,71 @@ The application works offline and stores game information locally on the device.
 
 ---
 
-## 🛣️ Future Improvements
+## 🛣️ Future Improvements & Roadmap
 
-Potential future development directions:
+CheckMate has a dedicated `futurePlan/` directory containing detailed documentation for planned features.
 
-- User login and authentication.
-- AI opponent with multiple difficulty levels.
-- Online multiplayer and private rooms.
-- Player profiles and rating system.
-- Cloud backup and game synchronization.
-- Advanced game analysis and move evaluation.
+These features are planned and are **not currently implemented**.
 
-These are future possibilities, not currently implemented features.
+### 1. User Authentication
+
+- User registration and login.
+- Secure session management.
+- Email verification.
+- Password recovery.
+
+Documentation: [`futurePlan/authentication/`](futurePlan/authentication/)
+
+### 2. Player Profiles & Rating System
+
+- Player profiles.
+- Chess statistics.
+- Elo rating system.
+- Achievements and leaderboards.
+
+Documentation: [`futurePlan/player/`](futurePlan/player/)
+
+### 3. Cloud Backup & Synchronization
+
+- Cloud game backups.
+- Game history synchronization.
+- Settings synchronization.
+- Multi-device support.
+
+Documentation: [`futurePlan/cloudSync/`](futurePlan/cloudSync/)
+
+### 4. AI Chess Opponent
+
+- Human-versus-AI gameplay.
+- Multiple difficulty levels.
+- Position evaluation.
+- Intelligent move generation.
+
+Documentation: [`futurePlan/ai/`](futurePlan/ai/)
+
+### 5. Online Multiplayer
+
+- Online player-versus-player games.
+- Private rooms and room codes.
+- Real-time move synchronization.
+- Matchmaking and player challenges.
+
+Documentation: [`futurePlan/multiplayer/`](futurePlan/multiplayer/)
+
+### 6. Advanced Game Analysis
+
+- Move evaluation.
+- Mistake and blunder detection.
+- Best-move suggestions.
+- Game analysis and player performance insights.
+
+Documentation: [`futurePlan/analysis/`](futurePlan/analysis/)
 
 ---
 
 ## 🛠️ Tech Stack
 
-| Technology | Purpose | 
+| Technology | Purpose |
 |---|---|
 | Kotlin 2.0.21 | Primary programming language |
 | Jetpack Compose | Declarative Android UI |
@@ -135,26 +186,25 @@ CheckMate follows a modular architecture using the MVVM pattern and repository-b
 ### Architecture Overview
 
 ```text
-                 CheckMate Application
+                  CheckMate Application
                           |
-             +------------+------------+
-             |                         |
-          UI Layer                 Navigation
-             |
-        ViewModels
-             |
-        Domain Layer
-             |
-        Data Layer
-             |
-      +------+------+
-      |             |
-    Room         DataStore
-      |
-      +----------------------+
-                             |
-                       Chess Engine
-                       (Kotlin/JVM)
+              +-----------+-----------+
+              |                       |
+           UI Layer               Navigation
+              |
+          ViewModels
+              |
+          Domain Layer
+              |
+           Data Layer
+              |
+        +-----+------+
+        |            |
+       Room       DataStore
+
+              |
+         Chess Engine
+          (Kotlin/JVM)
 ```
 
 ### Main Architectural Components
@@ -183,12 +233,19 @@ CheckMate follows a modular architecture using the MVVM pattern and repository-b
 **6. Dependency Management**
 - Uses a manually managed AppContainer for dependency creation and application-level dependencies.
 
+**7. Future Feature Planning**
+- The `futurePlan/` directory contains documentation for upcoming features.
+- Each feature has its own planning document.
+- These documents describe proposed architecture, requirements, implementation phases and acceptance criteria.
+- Planned features are separate from the currently implemented application.
+
 ---
 
 ## 📂 Project Structure
 
 ```text
 CheckMate/
+│
 ├── app/
 │   ├── src/
 │   │   ├── main/
@@ -264,7 +321,7 @@ CheckMate/
 │   │   │   │       ├── AppContainer.kt
 │   │   │   │       ├── CheckmateApp.kt
 │   │   │   │       └── MainActivity.kt
-│   │   │   │
+│   │   │
 │   │   │   ├── res/
 │   │   │   └── AndroidManifest.xml
 │   │   │
@@ -315,16 +372,30 @@ CheckMate/
 │   │
 │   └── build.gradle.kts
 │
+├── futurePlan/
+│   ├── authentication/
+│   ├── ai/
+│   ├── multiplayer/
+│   ├── player/
+│   ├── cloudSync/
+│   └── analysis/
+│
 ├── gradle/
+│   ├── wrapper/
+│   │   └── gradle-wrapper.properties
 │   └── libs.versions.toml
 │
 ├── .gitignore
 ├── build.gradle.kts
 ├── gradle.properties
+├── gradlew
+├── gradlew.bat
 ├── local.properties.example
 ├── settings.gradle.kts
 └── README.md
 ```
+
+**Note:** The project tree lists manually maintained source and configuration files. Generated files, IDE metadata, build outputs, local SDK configuration and downloaded wrapper binaries are intentionally omitted.
 
 ---
 

@@ -400,20 +400,17 @@ CheckMate/
 ---
 ## 📸 Screenshots
 
-### 🏠 Home Screen
-![Home Screen](screenshots/home-screen.jpeg)
+<p align="center">
+  <img src="screenshots/home-screen.jpeg" width="220" alt="Home Screen"/>
+  <img src="screenshots/game-screen.jpeg" width="220" alt="Chess Game"/>
+  <img src="screenshots/game-settings.jpeg" width="220" alt="Game Settings"/>
+</p>
 
-### ♟️ Chess Game
-![Chess Game](screenshots/game-screen.jpeg)
+<p align="center">
+  <img src="screenshots/game-history.jpeg" width="220" alt="Game History"/>
+  <img src="screenshots/game-review.jpeg" width="220" alt="Game Review"/>
+</p>
 
-### ⚙️ Game Settings
-![Game Settings](screenshots/game-settings.jpeg)
-
-### 📜 Game History
-![Game History](screenshots/game-history.jpeg)
-
-### 🔍 Game Review
-![Game Review](screenshots/game-review.jpeg)
 ---
 
 ## ⚙️ Installation & Setup

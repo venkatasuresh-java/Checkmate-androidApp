@@ -348,10 +348,20 @@ Checkmate-androidApp/
 
 ## 📸 Screenshots
 
-\<p align="center">   \<img src="screenshots/home-screen.jpeg" width="220" alt="Home Screen"/>   \<img src="screenshots/game-screen.jpeg" width="220" alt="Chess Game"/>   \<img src="screenshots/game-settings.jpeg" width="220" alt="Game Settings"/> \</p>
+## 📸 Screenshots
 
-\<p align="center">   \<img src="screenshots/game-history.jpeg" width="220" alt="Game History"/>   \<img src="screenshots/game-review\.jpeg" width="220" alt="Game Review"/> \</p>
+<p align="center">
+  <img src="screenshots/home-screen.jpeg" width="220" alt="Home Screen"/>
+  <img src="screenshots/game-screen.jpeg" width="220" alt="Chess Game"/>
+  <img src="screenshots/game-settings.jpeg" width="220" alt="Game Settings"/>
+</p>
 
+<p align="center">
+  <img src="screenshots/game-history.jpeg" width="220" alt="Game History"/>
+  <img src="screenshots/game-review.jpeg" width="220" alt="Game Review"/>
+</p>
+
+---
 ---
 
 ## ⚙️ Installation & Setup

@@ -115,11 +115,13 @@ fun CheckmateNavHost(
                     // here because in-match review happens on the same screen.
                 },
                 onNewGame = {
-                    // From the game-over modal: the decided match is already in history, so drop
-                    // the session (otherwise the Activity-scoped ViewModel would hand the finished
-                    // game back to the next match screen visit) and go Home for fresh names/time.
-                    gameViewModel.clearSession()
-                    navController.popBackStack(Routes.HOME, inclusive = false)
+                    // Restart in place: same players, same time control, opening position, fresh
+                    // clocks, empty move list. GameViewModel.restartMatch builds a new session and
+                    // adopt() closes the result modal, so the player stays on the board. The
+                    // decided match is already in history; the outgoing session is replaced rather
+                    // than merely cleared, which is what kept the finished game from being handed
+                    // back to the next visit.
+                    gameViewModel.restartMatch()
                 },
                 onExitReview = { entry ->
                     when (entry) {

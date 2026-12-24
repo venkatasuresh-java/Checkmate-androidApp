@@ -6,6 +6,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
@@ -166,6 +168,19 @@ private val PieceCodes: List<Int> = EngineColor.values().flatMap { color ->
     PieceType.values().map { type -> Piece.of(color, type) }
 }
 
+/** Half-turn in degrees for a piece turned to face the player sitting at the far edge. */
+private const val UpsideDownDegrees: Float = 180f
+
+/**
+ * Which colour's glyphs are drawn turned half a turn for a board drawn with [flipped].
+ *
+ * The side drawn on the far half of the board faces the player seated there, the way pieces are
+ * turned on a real board for the opponent across from you. Unflipped, rank 8 is the top row and
+ * that side is Black; flipped, rank 1 is the top row and the far side is White. Kept as a pure
+ * function so the flip/orientation contract is unit-testable without Compose.
+ */
+fun farSideColor(flipped: Boolean): EngineColor = if (flipped) EngineColor.WHITE else EngineColor.BLACK
+
 /**
  * One [Canvas] stacked above the board's overlay canvas that draws every occupied cell's glyph.
  *
@@ -174,16 +189,24 @@ private val PieceCodes: List<Int> = EngineColor.values().flatMap { color ->
  * `<span>` did. An empty cell is skipped rather than drawn as an empty string, which is [Piece.glyph]
  * of [Piece.EMPTY] and would cost a layout for no output.
  *
+ * Orientation: a chess piece faces the player who owns it. On a shared screen the player at the
+ * bottom sees their own pieces upright and the opponent's pieces turned half a turn, exactly as the
+ * pieces are turned on a real board for the player across from you. The rotation is keyed on the
+ * piece's *colour*, not its position, so a piece that has marched into enemy territory still faces
+ * its own player. [rotateSide] names the side to turn; null draws every glyph upright.
+ *
  * @param board engine piece codes, index 0 = a8 … 63 = h1.
  * @param geometry flip-aware visual ↔ engine mapping.
  * @param boardSizePx side of this canvas in px; each cell is `boardSizePx / 8`.
+ * @param rotateSide the colour whose glyphs are drawn rotated 180°, or null to draw all upright.
  */
 @Composable
 fun PieceLayer(
     board: IntArray,
     geometry: BoardGeometry,
     boardSizePx: Float,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    rotateSide: EngineColor? = null
 ) {
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer()
@@ -203,13 +226,34 @@ fun PieceLayer(
                     Offset(cellPx / 2f, cellPx / 2f)
                 val topLeft = center - Offset(layout.size.width / 2f, layout.size.height / 2f)
 
-                // Shadow passes first, each offset by its own `0 1px` / `0 0` from the CSS.
-                for (underlay in PieceRendering.underlays(code)) {
-                    val dy = with(density) { underlay.offsetY.toPx() }
-                    drawText(layout, topLeft = topLeft + Offset(0f, dy), color = underlay.color)
+                if (rotateSide != null && Piece.colorOf(code) == rotateSide) {
+                    // Turned about the cell's centre so the glyph stays in its square.
+                    rotate(UpsideDownDegrees, center) {
+                        drawGlyph(layout, topLeft, code, density)
+                    }
+                } else {
+                    drawGlyph(layout, topLeft, code, density)
                 }
-                drawText(layout, topLeft = topLeft, color = PieceRendering.fillColor(code))
             }
         }
     }
+}
+
+/**
+ * One glyph, struck with the reference's shadow passes then its fill, at [topLeft].
+ *
+ * Extracted because the rotated and unrotated branches need identical output: a turned piece must
+ * still carry its `0 1px` lift, only rotated with it.
+ */
+private fun DrawScope.drawGlyph(
+    layout: TextLayoutResult,
+    topLeft: Offset,
+    code: Int,
+    density: Density
+) {
+    for (underlay in PieceRendering.underlays(code)) {
+        val dy = with(density) { underlay.offsetY.toPx() }
+        drawText(layout, topLeft = topLeft + Offset(0f, dy), color = underlay.color)
+    }
+    drawText(layout, topLeft = topLeft, color = PieceRendering.fillColor(code))
 }

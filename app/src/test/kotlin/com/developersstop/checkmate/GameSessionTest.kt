@@ -248,6 +248,81 @@ class GameSessionTest {
         assertFalse(session.phase == com.developersstop.checkmate.domain.session.MatchPhase.FINISHED)
     }
 
+    @Test
+    fun `resolveFlagFall settles a clock that ran out with nobody moving`() {
+        val clockSource = FakeTimeSource()
+        val session = GameSession(
+            whiteName = "W",
+            blackName = "B",
+            timeControlMinutes = 1,
+            clock = ChessClock.forMinutes(1, clockSource),
+            autoFlip = false
+        )
+
+        // A session built directly does not start its own clock (the ViewModel does it when it
+        // adopts the match), so start it the way a live board would before burning the minute.
+        session.resumeClock()
+
+        // Nothing played: the query that is not a move must still be able to decide the match.
+        assertNull(session.resolveFlagFall())
+
+        clockSource.advance(60_000)
+        val result = session.resolveFlagFall()
+        assertNotNull("White's minute has elapsed, so the flag must be settled", result)
+        assertEquals(EndReason.TIMEOUT, result!!.reason)
+        // The opening position gives Black a full army, so Black has mating force and wins on time
+        // rather than the game being drawn (decision D3).
+        assertEquals(MatchOutcomeHelper.blackWins, result.outcome)
+        assertEquals(com.developersstop.checkmate.domain.session.MatchPhase.FINISHED, session.phase)
+        assertEquals(0, result.moveCount)
+    }
+
+    @Test
+    fun `resolveFlagFall is idempotent so a poll cannot record the same timeout twice`() {
+        val clockSource = FakeTimeSource()
+        val session = GameSession(
+            whiteName = "W",
+            blackName = "B",
+            timeControlMinutes = 1,
+            clock = ChessClock.forMinutes(1, clockSource),
+            autoFlip = false
+        )
+        session.resumeClock()
+        clockSource.advance(60_000)
+
+        assertNotNull(session.resolveFlagFall())
+        // Every later tick reads the same zero clock; only the first one may produce a result.
+        assertNull(session.resolveFlagFall())
+        assertNull(session.resolveFlagFall())
+    }
+
+    @Test
+    fun `flag fall in a dead position is a draw on the polled path too - decision D3`() {
+        val clockSource = FakeTimeSource()
+        val position = com.developersstop.checkmate.engine.Position
+            .fromSquares("e1" to "wK", "e8" to "bK")
+            .copy(sideToMove = Color.WHITE)
+        val session = GameSession(
+            whiteName = "W",
+            blackName = "B",
+            timeControlMinutes = 1,
+            clock = ChessClock.forMinutes(1, clockSource),
+            startPosition = position,
+            autoFlip = false
+        )
+        session.resumeClock()
+        clockSource.advance(60_000)
+
+        val result = session.resolveFlagFall()
+        assertNotNull(result)
+        assertEquals(EndReason.TIMEOUT, result!!.reason)
+        assertEquals(
+            "Bare kings cannot mate, so the flag fall is a draw rather than a win for Black",
+            MatchOutcomeHelper.draw,
+            result.outcome
+        )
+    }
+
     // ── helpers ────────────────────────────────────────────────────────────────
 
     private fun sessionAt(vararg placements: Pair<String, String>): GameSession {

@@ -117,6 +117,31 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     /**
+     * Begin a fresh match with the current match's players and time control, staying on the board.
+     *
+     * "New Game" from the result modal previously popped back to Home, which forced the player to
+     * re-enter names they had just used. [startMatch] already builds a session with untouched
+     * clocks, an empty move list and the opening position, and [adopt] resets [gameOverRaised] and
+     * closes the modal — so a restart is one call, not a round trip through Home.
+     *
+     * The names and time control are read from the outgoing session rather than from settings: the
+     * session is what the player actually played, and settings only carry the values Home persisted
+     * when it started this match.
+     */
+    fun restartMatch() {
+        val previous = session
+        val settings = container.currentSettings
+        val whiteName = previous?.whiteName ?: settings.whiteName
+        val blackName = previous?.blackName ?: settings.blackName
+        val minutes = previous?.timeControlMinutes ?: settings.defaultMinutes
+
+        startMatch(whiteName = whiteName, blackName = blackName, minutes = minutes, settings = settings)
+        // No autosave here, matching [startMatch]: the decided match already cleared the saved-game
+        // record through [finishMatch], and the first write for the new match lands with its first
+        // committed move. Writing an empty position list now would only race against that clear.
+    }
+
+    /**
      * Restore the saved match. False when there is nothing to resume.
      *
      * Both failure modes raise a notice rather than returning silently: the caller has already
@@ -141,7 +166,7 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         // player as if it were still playable, and record the result afterwards: a match decided in
         // the background has to reach history exactly like one decided on screen, otherwise it would
         // disappear from the history screen entirely.
-        val decidedByTime = restored.resolveSavedFlagFall()
+        val decidedByTime = restored.resolveFlagFall()
         adopt(restored, startClock = true)
         if (decidedByTime != null) finishMatch(decidedByTime)
         return true
@@ -316,6 +341,11 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
     fun enterReview(entry: ReviewEntry) {
         val current = session ?: return
         current.enterReview(entry)
+        // Close whichever modal raised review. The screens draw dialogs as a full-screen scrim, so
+        // leaving [GameDialog.GameOver] in place covered the review bar and its controls: the Review
+        // button looked dead. [publish] cannot re-raise the modal because [gameOverRaised] is
+        // already set for this match, and [showResultModal] brings it back when review exits (D6).
+        _dialog.value = GameDialog.None
         publish()
     }
 
@@ -413,7 +443,12 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
 
     /** Resume the clock when the player comes back to the board. */
     fun onResumeBoard() {
-        session?.resumeClock()
+        val current = session ?: return
+        current.resumeClock()
+        // Settle on the way back in rather than waiting a tick: loadSaved has just charged the
+        // away-gap to whichever side was running, so the flag may already have dropped, and without
+        // this the board is published as playable until the flagged player moves.
+        settleFlagFall(current)
         startClockTicker()
         publish()
     }
@@ -548,7 +583,16 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch { container.activeGameStore.save(snapshot) }
     }
 
-    /** Repaint the clocks while a match runs. No time accounting happens here. */
+    /**
+     * Repaint the clocks while a match runs, and settle a flag that drops while one of them is
+     * running.
+     *
+     * No time accounting happens here — [com.developersstop.checkmate.domain.ChessClock] derives
+     * remaining time from elapsed time, so a missed tick cannot lose or invent seconds. What the
+     * poll *does* own is noticing the zero. [com.developersstop.checkmate.domain.session.GameSession]
+     * only tests the clock after a move, so before this the board stayed playable past 00:00 and a
+     * flagged player could keep making moves until one of them happened to be classified.
+     */
     private fun startClockTicker() {
         clockTicker?.cancel()
         clockTicker = viewModelScope.launch {
@@ -559,10 +603,33 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
                     publish()
                     break
                 }
+                if (settleFlagFall(current) != null) break
                 publish()
                 delay(CLOCK_REFRESH_MILLIS)
             }
         }
+    }
+
+    /**
+     * Settle a flag that has fallen on the live session, returning the decided match, or null when
+     * both clocks still have time.
+     *
+     * The null case is every ordinary repaint, so this stays a single query there. A non-null case
+     * can only happen once per match: [com.developersstop.checkmate.domain.session.GameSession.resolveFlagFall]
+     * moves the session to FINISHED as it decides, and returns null afterwards, so polling the same
+     * flag a second later cannot record a second history row.
+     *
+     * Feedback mirrors the flag fall that arrives through [apply] on a move, so a timeout that lands
+     * while the player is thinking sounds and feels the same as one that lands on a move.
+     */
+    private fun settleFlagFall(
+        current: com.developersstop.checkmate.domain.session.GameSession
+    ): MatchResult? {
+        val result = current.resolveFlagFall() ?: return null
+        container.soundEngine.play(GameSound.GAME_OVER)
+        container.hapticsEngine.gameEnd()
+        finishMatch(result)
+        return result
     }
 
     private fun stopClockTicker() {
@@ -586,7 +653,10 @@ class GameViewModel(private val container: AppContainer) : ViewModel() {
             flipped = current.flipped,
             selectedSquare = current.selection.selectedSquare,
             legalTargets = current.selection.legalTargets,
-            lastMove = current.lastMove,
+            // The highlight must follow the *displayed* ply, not the move most recently played,
+            // otherwise reviewing back to the opening position would still paint the final move's
+            // two squares as "last move". See GameSession.displayedLastMove.
+            lastMove = current.displayedLastMove(),
             checkSquare = current.checkSquare(),
             pendingTargetSquare = current.pendingMove?.move?.to,
             showLegalMoves = settings.showLegalMoves,

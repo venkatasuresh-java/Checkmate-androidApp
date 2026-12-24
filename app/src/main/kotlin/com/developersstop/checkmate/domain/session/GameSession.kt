@@ -143,6 +143,20 @@ class GameSession(
     /** Board to draw: the replayed position under review, otherwise the live position. */
     fun displayedPosition(): Position = reviewIndex?.let { positions[it] } ?: position
 
+    /**
+     * Move to paint as the "last move" highlight on the board being drawn.
+     *
+     * [lastMove] is the move most recently *played*, so under review it would keep highlighting the
+     * game's final ply on every earlier position: ply 0 would show the opening position with the
+     * last move's two squares lit. The highlight therefore has to follow the displayed index — the
+     * move that produced that position, or null at ply 0 where nothing has been played yet. This is
+     * the same rule ReviewScreen applies when it replays a stored game from its ply list.
+     */
+    fun displayedLastMove(): Move? {
+        val index = reviewIndex ?: return lastMove
+        return moveRecords.getOrNull(index - 1)?.move
+    }
+
     /** Promotion pieces legally available on [square], for the picker. */
     fun promotionChoicesFor(square: Int): List<PieceType> =
         legalMovesFor(square)
@@ -446,20 +460,29 @@ class GameSession(
     }
 
     /**
-     * Settle a match whose clock reached zero while nobody was looking at the board.
+     * Settle a clock that reached zero, whether the flag fell during play, while the app was away,
+     * or while the player was thinking at the board.
      *
-     * Resuming charges the away-gap to whichever side was running (see
-     * [com.developersstop.checkmate.domain.ChessClock.loadSaved]), so a flag can fall between
-     * sessions rather than during a move. Returns null when both clocks still have time, which is
-     * the common case and lets the caller resume the match untouched.
+     * Two callers, one rule:
      *
-     * This is the resume-time counterpart of the `clock.flaggedSide()` branch in
-     * [classifyAndAct] and must be used instead of [resign] for a flagged clock: [resign] writes a
-     * `Resignation` row and always hands the game to the opponent, while a flag fall is a
-     * `Timeout` whose result depends on whether the side still on the clock has mating force
-     * (decision D3).
+     * - **Resume.** [com.developersstop.checkmate.domain.ChessClock.loadSaved] charges the away-gap
+     *   to whichever side was running, so a flag can fall between sessions rather than during a
+     *   move.
+     * - **Live polling.** [classifyAndAct] only tests the clock *after* a move, so a clock that hits
+     *   zero while nobody is moving is invisible until the flagged player happens to play. The
+     *   ViewModel polls and calls this from each tick — see
+     *   [com.developersstop.checkmate.ui.game.GameViewModel.settleFlagFall].
+     *
+     * Returns null when both clocks still have time, which is the common case and lets the caller
+     * resume or repaint the match untouched.
+     *
+     * Must be used instead of [resign] for a flagged clock: [resign] writes a `Resignation` row and
+     * always hands the game to the opponent, while a flag fall is a `Timeout` whose result depends on
+     * whether the side still on the clock has mating force (decision D3). Idempotent by the phase
+     * guard — once the match is FINISHED this returns null, so repeated polls cannot record the same
+     * result twice.
      */
-    fun resolveSavedFlagFall(): MatchResult? {
+    fun resolveFlagFall(): MatchResult? {
         if (phase != MatchPhase.ACTIVE) return null
         val flagged = clock.flaggedSide() ?: return null
         handleFlagFall(flagged)

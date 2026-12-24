@@ -159,19 +159,36 @@ fun GameScreen(
             modifier = Modifier.fillMaxWidth()
         )
 
-        ChessBoard(
-            board = ui.position.board,
-            flipped = ui.flipped,
-            selectedSquare = ui.selectedSquare,
-            legalTargets = ui.legalTargets,
-            lastMove = ui.lastMove,
-            checkSquare = ui.checkSquare,
-            showLegalMoves = ui.showLegalMoves,
-            pendingTargetSquare = ui.pendingTargetSquare,
-            interactive = ui.boardInteractive,
-            onSquareTap = viewModel::onSquareTapped,
-            modifier = Modifier.fillMaxWidth()
-        )
+        // The board is the flexible part of the screen: it takes the vertical space left over after
+        // the bars are laid out and centres itself in it. Without the weight the Column stacked
+        // every row from the top, so the board sat just under the player bar with all the slack
+        // dumped below the action tiles. ChessBoard sizes itself as min(width, height) of the box it
+        // is given, so a tall box yields a square that is width-limited on a phone and
+        // height-limited in landscape — which is what keeps it centred on both.
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            contentAlignment = Alignment.Center
+        ) {
+            ChessBoard(
+                board = ui.position.board,
+                flipped = ui.flipped,
+                selectedSquare = ui.selectedSquare,
+                legalTargets = ui.legalTargets,
+                lastMove = ui.lastMove,
+                checkSquare = ui.checkSquare,
+                showLegalMoves = ui.showLegalMoves,
+                pendingTargetSquare = ui.pendingTargetSquare,
+                interactive = ui.boardInteractive,
+                onSquareTap = viewModel::onSquareTapped,
+                // fillMaxWidth rather than fillMaxSize: [ChessBoard] wraps its own 1:1 frame, so it
+                // must not be stretched to the box's full height or the rails would sit at the ends
+                // of an area taller than the board. Height still reaches the board through
+                // BoxWithConstraints' maxHeight, which is what caps it in landscape.
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
 
         PlayerBar(
             state = ui,

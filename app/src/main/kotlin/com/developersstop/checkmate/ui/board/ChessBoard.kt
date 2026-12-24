@@ -16,6 +16,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.developersstop.checkmate.engine.Color as EngineColor
 import com.developersstop.checkmate.engine.Move
 import com.developersstop.checkmate.engine.Square
 import com.developersstop.checkmate.ui.theme.AppShape
@@ -140,7 +141,12 @@ fun ChessBoard(
                     board = board,
                     geometry = geometry,
                     boardSizePx = boardSidePx,
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize(),
+                    // The side drawn on the far half of the board is turned half a turn so it faces
+                    // the player seated there, the way pieces are turned on a real board for the
+                    // opponent across from you. Position, hit testing and every overlay stay
+                    // untouched — this is presentation only.
+                    rotateSide = farSideColor(flipped)
                 )
                 BoardAccessibilityGrid(
                     board = board,

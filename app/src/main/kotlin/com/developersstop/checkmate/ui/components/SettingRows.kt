@@ -2,8 +2,8 @@ package com.developersstop.checkmate.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,6 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.developersstop.checkmate.ui.theme.AppColors
@@ -128,23 +130,42 @@ fun SwitchRow(
         title = title,
         description = description,
         modifier = modifier,
-        trailing = { AppSwitch(checked = checked, onCheckedChange = onCheckedChange) }
+        trailing = {
+            AppSwitch(
+                checked = checked,
+                onCheckedChange = onCheckedChange,
+                // The track is a bare Box with no text anywhere in it, so without this the only node
+                // Robo or TalkBack can reach is a clickable View with an empty description. The row's
+                // own title is the label the control was missing.
+                contentDescription = title
+            )
+        }
     )
 }
 
 /**
  * The bare `.switch` control, public so a row that is not a settings line — the locked
  * Human-vs-AI card's `.lock-switch-pill`, for instance — can host the same toggle treatment.
+ *
+ * @param contentDescription what the toggle controls, spoken together with its on/off state. Required
+ *   rather than optional: the control is a shaped Box with no text in its subtree, so an omitted label
+ *   leaves a clickable node the accessibility services can see but cannot name. Firebase Robo's
+ *   generic sweep — `CLASS='android.view.View', DESC='', CLICKABLE='true'` — matched 44 such nodes in
+ *   the landscape crawl run and 25 in portrait, and this control was a repeat offender.
  */
 @Composable
 fun AppSwitch(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
+    contentDescription: String,
     modifier: Modifier = Modifier
 ) {
     val trackShape = RoundedCornerShape(50)
     Box(
         modifier = modifier
+            // The name goes on in its own semantics pass; the state and the role come from
+            // [toggleable] below, which is what reports On/Off to TalkBack.
+            .semantics { this.contentDescription = contentDescription }
             .width(SwitchTrackWidth)
             .height(SwitchTrackHeight)
             .clip(trackShape)
@@ -154,7 +175,11 @@ fun AppSwitch(
                 color = if (checked) AppColors.Accent else AppColors.BorderSubtle,
                 shape = trackShape
             )
-            .clickable(role = Role.Switch) { onCheckedChange(!checked) },
+            .toggleable(
+                value = checked,
+                role = Role.Switch,
+                onValueChange = onCheckedChange
+            ),
         contentAlignment = Alignment.CenterStart
     ) {
         Box(

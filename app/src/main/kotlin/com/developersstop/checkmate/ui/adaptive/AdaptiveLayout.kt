@@ -205,6 +205,90 @@ fun maxBoardSideFor(band: WidthBand): Dp = when (band) {
     WidthBand.Expanded -> 640.dp
 }
 
+/**
+ * Side-by-side gap between the board column and the control rail.
+ *
+ * Named once so [controlRailWidthFor] and the screen that lays the two columns out subtract the same
+ * number, rather than each holding its own 16.dp literal.
+ */
+val SidePanelGap: Dp = 16.dp
+
+/**
+ * Widest the control rail may get.
+ *
+ * The rail's own contents — a player bar's name plus its clock, and four action tiles in one row —
+ * want roughly 400.dp, and beyond that the rail stops being a panel and becomes a stretch of empty
+ * card. In landscape the board is almost always *height*-bound, so widening the rail past this point
+ * buys the board nothing: it only moves the eye further from the squares.
+ */
+private val ControlRailMax: Dp = 420.dp
+
+/**
+ * Widest share of the host row the rail may claim.
+ *
+ * An absolute floor under the board column would be the obvious guard here, and it is the wrong one:
+ * in landscape the board is sized by the window's *height*, so a "minimum board width" the layout
+ * could never actually use still gets subtracted from the rail — which is how a 428dp-wide landscape
+ * window ended up handing 236dp to the controls and leaving the board slack it could not spend.
+ * A proportion is the guard that survives that: the rail takes its desired width when the window is
+ * generous, and both columns shrink together when it is not.
+ */
+private const val RailMaxFraction = 0.42f
+
+/**
+ * Narrowest the control rail may get before its own contents stop fitting.
+ *
+ * Four [com.developersstop.checkmate.ui.components.ActionTile] cells at their minimum readable width
+ * plus the three 7.dp gaps between them is ~230.dp; under this the tiles wrap, and a wrapped action
+ * row on a 360dp-tall landscape window costs the board height it cannot spare.
+ */
+private val ControlRailMin: Dp = 232.dp
+
+/**
+ * How much of [hostWidth] the control rail takes in the side-by-side layout.
+ *
+ * `hostWidth` is the width the two columns actually share — the window minus the screen's own
+ * horizontal padding — so the arithmetic here matches the box the composables are laid out in rather
+ * than the display.
+ *
+ * The rail's desired width shrinks band by band, then meets two ceilings: the band-independent
+ * [ControlRailMax] (past which the rail is whitespace, not UI) and [RailMaxFraction] of the host
+ * (past which the board column has been squeezed for no gain). Clamped, never a fixed 1:1 split —
+ * the split used to be `weight(1f) : weight(1f)`, which gave the controls half the width and the
+ * board the other half, sizing neither to what it needs.
+ */
+fun controlRailWidthFor(hostWidth: Dp, band: WidthBand): Dp {
+    val desired = when (band) {
+        WidthBand.Expanded -> ControlRailMax
+        WidthBand.Medium -> 340.dp
+        WidthBand.Compact -> 280.dp
+    }
+    val ceiling = minOf(ControlRailMax, hostWidth * RailMaxFraction)
+    // The minimum is clamped against the ceiling as well. Applying it unconditionally would let a
+    // window narrower than the rail's own minimum hand out a rail wider than the row, silently
+    // reducing the board column to nothing.
+    val floor = minOf(ControlRailMin, ceiling)
+    return desired.coerceAtMost(ceiling).coerceAtLeast(floor)
+}
+
+/**
+ * The side of the square board canvas, given the box it has been placed in.
+ *
+ * This is [com.developersstop.checkmate.ui.board.ChessBoard]'s own sizing rule, extracted so it can
+ * be asserted without a composition: the board is the square left after the two coordinate rails on
+ * each axis, never larger than the band's cap ([maxBoardSideFor]). Because it is `minOf`, a landscape
+ * window sizes the board by its height and a portrait window by its width — which is why allocating
+ * the board a wider column cannot, by itself, make a landscape board any bigger.
+ *
+ * Both axes unbounded means there is no square to draw, so the result is 0 rather than a crash.
+ */
+fun boardSideFor(maxWidth: Dp, maxHeight: Dp, rail: Dp, band: WidthBand): Dp = when {
+    maxWidth == Dp.Infinity && maxHeight == Dp.Infinity -> 0.dp
+    else -> (minOf(maxWidth, maxHeight) - rail * 2)
+        .coerceAtLeast(0.dp)
+        .coerceAtMost(maxBoardSideFor(band))
+}
+
 private const val ReferenceHeightDp = 640f
 private const val TypeScaleMin = 0.75f
 private const val TypeScaleMax = 1.2f

@@ -31,6 +31,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -115,12 +119,17 @@ fun SettingsScreen(
         // Inline confirmation row; auto-dismisses via the ViewModel's timer-free approach of
         // staying visible until the screen is left, which matches the reference's behaviour of
         // silently clearing. A Scaffold-hosted Snackbar would be overkill here.
+        val dismissLabel = stringResource(R.string.cd_clear_reset_message)
         Text(
             text = message,
             style = MaterialTheme.typography.bodySmall,
             color = AppColors.Accent,
             modifier = Modifier
                 .fillMaxWidth()
+                // The visible text merges into the clickable node, so the node is not nameless — but its
+                // only announced action would be "double tap to activate", which does not say what it
+                // does. This is a dismiss control, and that is worth stating.
+                .semantics { contentDescription = "$message — $dismissLabel" }
                 .clickable(onClick = viewModel::consumeResetMessage)
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         )
@@ -271,6 +280,10 @@ private fun ThemeChip(
     val background = if (selected) AppColors.AccentDim else AppColors.BgApp
     val border = if (selected) AppColors.BorderAccent else AppColors.BorderSubtle
     val textColor = if (selected) AppColors.TextPrimary else AppColors.TextSecondary
+    // Resolved outside the semantics block: [stringResource] is only callable from a composable body,
+    // not from the SemanticsPropertyReceiver lambda.
+    val unselectedLabel = stringResource(R.string.cd_board_theme, label)
+    val selectedLabel = stringResource(R.string.cd_board_theme_selected, label)
 
     Row(
         modifier = Modifier
@@ -280,16 +293,29 @@ private fun ThemeChip(
                     .background(background)
                     .border(1.dp, border)
             )
-            .clickable(onClick = onClick)
+            .semantics {
+                contentDescription = if (selected) {
+                    selectedLabel
+                } else {
+                    unselectedLabel
+                }
+            }
+            .clickable(
+                role = Role.Button,
+                onClick = onClick
+            )
             .padding(horizontal = 9.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
+        // The swatch is the chip's colour sample, not content: without clearing it, the chip's leading
+        // Spacer is an empty node in the accessibility tree.
         Spacer(
             modifier = Modifier
                 .size(10.dp)
                 .clip(AppShape.Tag)
                 .background(palette.swatch)
+                .clearAndSetSemantics { }
         )
         Text(
             text = label,
@@ -308,13 +334,23 @@ private fun AboutCard(
     AppCard(modifier = Modifier.fillMaxWidth()) {
         SectionLabel(text = stringResource(R.string.group_preferences))
 
+        val cycleLabel = stringResource(
+            R.string.cd_cycle_default_time,
+            timeControlLabel(state.settings.defaultMinutes)
+        )
+        val resetLabel = stringResource(R.string.cd_reset_statistics)
+
         SettingRow(
             title = stringResource(R.string.default_time_control),
             trailing = {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    modifier = Modifier.clickable(onClick = onCycleDefaultTime)
+                    modifier = Modifier
+                        // Without this the row announces the current value as text and never says that
+                        // the "›" is a control, let alone what tapping it does.
+                        .semantics { contentDescription = cycleLabel }
+                        .clickable(role = Role.Button, onClick = onCycleDefaultTime)
                 ) {
                     Text(
                         text = timeControlLabel(state.settings.defaultMinutes),
@@ -324,7 +360,8 @@ private fun AboutCard(
                     Text(
                         text = "›",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = AppColors.TextSecondary
+                        color = AppColors.TextSecondary,
+                        modifier = Modifier.clearAndSetSemantics { }
                     )
                 }
             }
@@ -334,10 +371,14 @@ private fun AboutCard(
             title = stringResource(R.string.reset_statistics),
             trailing = {
                 Text(
+                    // A lone "🗑" glyph: TalkBack reads it as the emoji name with no verb, and the
+                    // crawler reads it as an unlabelled clickable. Named here, cleared of the glyph.
                     text = "🗑",
                     style = MaterialTheme.typography.bodyMedium,
                     color = AppColors.TextSecondary,
-                    modifier = Modifier.clickable(onClick = onResetStatistics)
+                    modifier = Modifier
+                        .clearAndSetSemantics { contentDescription = resetLabel }
+                        .clickable(role = Role.Button, onClick = onResetStatistics)
                 )
             }
         )

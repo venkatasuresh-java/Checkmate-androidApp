@@ -162,7 +162,17 @@ private fun CheckmateRoot(container: AppContainer) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(top = innerPadding.calculateTopPadding()),
+                    // All four edges, not just the top. Rotating the device moves the system bars to the
+                    // *horizontal* edges: in landscape on a 2400x1080 display the navigation-bar inset
+                    // measures as ITYPE_NAVIGATION_BAR frame=[1519,0][1600,720] — a 48.dp band down the
+                    // right edge carrying the back gesture. Padding only the top drew every screen's
+                    // header row underneath it, and a control that lands inside that band never receives
+                    // its own tap: the system gesture takes it. Firebase Robo's four landscape home
+                    // launches were all taps at (1545, 91) — inside that band — each recorded by the
+                    // framework as TaplEvents onOverviewToggle rather than as a click on the app's
+                    // control. The compact path already pads the vertical edges for the same reason;
+                    // wide windows need the horizontal ones because that is where the bars moved to.
+                    .padding(innerPadding),
             ) {
                 Row(modifier = Modifier.fillMaxSize()) {
                     if (showNav) {

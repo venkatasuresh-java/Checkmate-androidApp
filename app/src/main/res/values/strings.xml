@@ -220,6 +220,18 @@
     <string name="cd_back">Back</string>
     <string name="cd_settings">Settings</string>
 
+    <!-- Labels for controls that are drawn without text of their own. Firebase Robo's crawler sweeps
+         for CLASS='android.view.View', DESC='', CLICKABLE='true', and a landscape crawl of this app
+         kept landing on the nameless controls in these screens; every control listed here is one of
+         those. They are grouped here rather than beside their row copy because each one names a control,
+         not a setting. -->
+    <string name="cd_cycle_default_time">Default time control. Currently %1$s. Tap to change</string>
+    <string name="cd_reset_statistics">Reset statistics</string>
+    <string name="cd_board_theme">Board theme: %1$s</string>
+    <string name="cd_board_theme_selected">Board theme: %1$s, selected</string>
+    <string name="cd_clear_reset_message">Dismiss this message</string>
+    <string name="cd_move_list_row">Move %1$d: %2$s. Tap to review this position</string>
+
     <!-- Errors -->
     <string name="error_no_saved_game">No saved game to resume</string>
     <string name="error_saved_game_incompatible">The saved game could not be restored</string>

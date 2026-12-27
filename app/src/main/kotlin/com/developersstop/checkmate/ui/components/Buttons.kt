@@ -22,6 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -210,6 +211,18 @@ fun IconIconButton(
     val textColor = if (highlighted) AppColors.Accent else AppColors.TextPrimary
     Box(
         modifier = modifier
+            // The name belongs on the clickable node itself. It used to hang off the glyph Text below,
+            // and that was a real defect rather than a stylistic one: [clearAndSetSemantics] marks the
+            // Text as un-mergeable, so nothing propagated up and the accessibility tree contained *two*
+            // nodes — an unlabelled, clickable Box (`DESC=''`, the exact shape Firebase Robo's crawler
+            // selected 44 times in landscape and 25 in portrait) and a non-clickable Text carrying the
+            // label. Robo targets the first, TalkBack announces the second, and the top-right control on
+            // the match screen is where that cost the run its budget.
+            .then(
+                contentDescription?.let { label ->
+                    Modifier.semantics { this.contentDescription = label }
+                } ?: Modifier
+            )
             .widthIn(min = 36.dp)
             .height(36.dp)
             .clip(AppShape.Chip)
@@ -224,15 +237,12 @@ fun IconIconButton(
             .padding(horizontal = 8.dp, vertical = 0.dp),
         contentAlignment = Alignment.Center
     ) {
-        // Text() has no contentDescription parameter, so the glyph's spoken label is attached through
-        // semantics: the decorative character is cleared and replaced by [contentDescription]. A null
-        // label (a purely decorative glyph) leaves the node without a description of its own.
-        val glyphLabel = contentDescription
+        // The glyph is decoration: cleared outright so it contributes no semantics of its own. With the
+        // label now declared above, the button is announced once as its name instead of as "← ‖" followed
+        // by "Pause and exit".
         Text(
             text = icon,
-            modifier = glyphLabel?.let { label ->
-                Modifier.clearAndSetSemantics { this.contentDescription = label }
-            } ?: Modifier,
+            modifier = Modifier.clearAndSetSemantics { },
             style = AppType.ButtonPrimary.copy(fontSize = 13.sp),
             color = textColor,
             maxLines = 1

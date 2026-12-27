@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.developersstop.checkmate.engine.Color as EngineColor
 import com.developersstop.checkmate.engine.Move
 import com.developersstop.checkmate.engine.Square
-import com.developersstop.checkmate.ui.adaptive.maxBoardSideFor
+import com.developersstop.checkmate.ui.adaptive.boardSideFor
 import com.developersstop.checkmate.ui.theme.AppShape
 import com.developersstop.checkmate.ui.theme.BoardPalette
 import com.developersstop.checkmate.ui.theme.CheckmateTheme
@@ -92,15 +92,18 @@ fun ChessBoard(
         // Board side = frame minus the two rails per axis. `minOf` guards a host that is wider than
         // tall (and a bounded maxWidth with an unbounded maxHeight, which is what a Column gives);
         // both axes unbounded means there is no square to draw, so fall back to 0 rather than crash.
+        //
+        // The rule lives in [boardSideFor] rather than inline here for one reason: it is the number
+        // that decides whether a square clears the 48dp touch target, and inline inside a
+        // BoxWithConstraints it is only observable on a device. Extracted, the landscape window the
+        // Firebase Robo run measured can be asserted in a host-side test instead.
         val window = CheckmateTheme.window
-        val maxBoardSide = maxBoardSideFor(window.widthBand)
-        val boardSide: Dp = when {
-            maxWidth == Dp.Infinity && maxHeight == Dp.Infinity -> 0.dp
-            else -> {
-                val availableSide = (minOf(maxWidth, maxHeight) - rail * 2).coerceAtLeast(0.dp)
-                availableSide.coerceAtMost(maxBoardSide)
-            }
-        }
+        val boardSide: Dp = boardSideFor(
+            maxWidth = maxWidth,
+            maxHeight = maxHeight,
+            rail = rail,
+            band = window.widthBand
+        )
         val boardSidePx = with(density) { boardSide.toPx() }
 
         // The frame is sized explicitly rather than left to wrap its children: a Box whose only

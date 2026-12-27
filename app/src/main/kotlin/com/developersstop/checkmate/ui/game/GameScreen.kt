@@ -5,9 +5,11 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -33,6 +35,9 @@ import androidx.compose.ui.platform.ClipboardManager
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -43,6 +48,8 @@ import com.developersstop.checkmate.R
 import com.developersstop.checkmate.domain.session.MoveListRow
 import com.developersstop.checkmate.domain.session.ReviewEntry
 import com.developersstop.checkmate.engine.Color
+import com.developersstop.checkmate.ui.adaptive.SidePanelGap
+import com.developersstop.checkmate.ui.adaptive.controlRailWidthFor
 import com.developersstop.checkmate.ui.board.ChessBoard
 import com.developersstop.checkmate.ui.components.ActionTile
 import com.developersstop.checkmate.ui.components.CapturedRow
@@ -142,38 +149,71 @@ fun GameScreen(
     val window = CheckmateTheme.window
     val sideBySide = window.prefersSidePanel
 
+    // Vertical margin costs this screen more than it looks worth, because only the side-by-side layout
+    // is height-bound: there the board's side is `min(columnWidth, rowHeight) - 2 rails`, so every dp of
+    // margin above or below the Row is a dp taken straight off the squares — 1/8 dp off each one. On the
+    // 427dp-tall landscape window this app was crawled at, the 8dp margin plus the top bar sitting inside
+    // the column left 42.6dp cells, under the 48dp recommended touch target. The margin stays 8dp in the
+    // vertical stack, where it separates the board from the bars that surround it; in the side-by-side
+    // branch the Row is the Column's only child and the margin only separates the board from the window
+    // edge, which the system insets already cover.
+    val screenVerticalPadding = if (sideBySide) 4.dp else 8.dp
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .imePadding()
-            .padding(horizontal = spacing.screenHorizontal, vertical = 8.dp),
+            .padding(horizontal = spacing.screenHorizontal, vertical = screenVerticalPadding),
         verticalArrangement = Arrangement.spacedBy(spacing.gameGap)
     ) {
-        GameTopBar(
-            state = ui,
-            onPauseAndExit = onPauseAndExit,
-            onToggleSound = viewModel::toggleSound,
-            onFlipBoard = viewModel::flipBoard,
-            onOpenMoveList = viewModel::toggleMoveList
-        )
-
         val topIsWhite = !ui.flipped
         val topPlayerSide = if (topIsWhite) Color.WHITE else Color.BLACK
         val bottomPlayerSide = if (topIsWhite) Color.BLACK else Color.WHITE
 
+        val topBar = @Composable {
+            GameTopBar(
+                state = ui,
+                onPauseAndExit = onPauseAndExit,
+                onToggleSound = viewModel::toggleSound,
+                onFlipBoard = viewModel::flipBoard,
+                onOpenMoveList = viewModel::toggleMoveList
+            )
+        }
+
         if (sideBySide) {
-            // Tablet / landscape: board on the left, control column on the right.
+            // Tablet / landscape: board on the left, control rail on the right.
+            //
+            // Two changes, both aimed at the same measured problem. On the 948x427dp landscape window
+            // this app was crawled at, a 1f/1f split gave each column 452dp and the board 341dp —
+            // 42.6dp squares, under the 48dp recommended touch target — while the extra width the
+            // control column had taken could not be spent: [ChessBoard] sizes itself by
+            // `min(maxWidth, maxHeight)`, so a height-bound board is indifferent to how much width it
+            // is offered.
+            //
+            // (1) The rail takes a clamped width from [controlRailWidthFor] instead of half the row.
+            // (2) The top bar moves into the rail. Vertical space is the only axis that can grow this
+            //     board, so the bar that used to sit above it — 36dp plus its gap — is given back to
+            //     the board column. Board side goes from 341dp to roughly 383dp, i.e. 48dp squares.
+            // The rail's width comes from the measured window rather than from a constraints scope:
+            // the two columns fill this Row exactly, so window width minus the screen's own horizontal
+            // padding *is* the width they share, and the number [controlRailWidthFor] returns is the
+            // number the Row then lays out — which is what makes it assertable in a unit test.
+            val railWidth = controlRailWidthFor(
+                hostWidth = window.width - spacing.screenHorizontal * 2,
+                band = window.widthBand
+            )
+
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(SidePanelGap),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .fillMaxWidth(),
+                        .fillMaxHeight(),
                     contentAlignment = Alignment.Center
                 ) {
                     ChessBoard(
@@ -187,39 +227,48 @@ fun GameScreen(
                         pendingTargetSquare = ui.pendingTargetSquare,
                         interactive = ui.boardInteractive,
                         onSquareTap = viewModel::onSquareTapped,
-                        modifier = Modifier.fillMaxWidth()
+                        // Height, not width: the board is the square left by `min(maxWidth,
+                        // maxHeight)`, and in a side-by-side window that is the height. Asking for
+                        // the height is what lets it use the vertical space the top bar gave up.
+                        modifier = Modifier.fillMaxHeight()
                     )
                 }
 
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        // On a short landscape window the bars + move list + tiles can exceed the
-                        // board's height; let the control column scroll rather than clip the tiles.
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(spacing.gameGap)
-                ) {
-                    PlayerBar(state = ui, side = topPlayerSide, modifier = Modifier.fillMaxWidth())
-                    PlayerBar(state = ui, side = bottomPlayerSide, modifier = Modifier.fillMaxWidth())
-                    ConditionalBars(state = ui, viewModel = viewModel, onExitReview = onExitReview)
-                    if (ui.showMoveList) {
-                        MoveListPanel(rows = ui.moveRows, onRowTap = { ply ->
-                            if (ui.isReviewing) {
-                                viewModel.seekReview(ply)
-                            } else {
-                                viewModel.enterReview(ReviewEntry.GAME_SCREEN)
-                                viewModel.seekReview(ply)
-                            }
-                        })
+                    Column(
+                        modifier = Modifier
+                            .width(railWidth)
+                            .fillMaxHeight()
+                            // The rail now carries the top bar too, and on a short landscape window
+                            // the bars + move list + tiles still exceed the board's height; let the
+                            // rail scroll rather than clip the tiles.
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(spacing.gameGap)
+                    ) {
+                        topBar()
+                        PlayerBar(state = ui, side = topPlayerSide, modifier = Modifier.fillMaxWidth())
+                        PlayerBar(state = ui, side = bottomPlayerSide, modifier = Modifier.fillMaxWidth())
+                        ConditionalBars(state = ui, viewModel = viewModel, onExitReview = onExitReview)
+                        if (ui.showMoveList) {
+                            MoveListPanel(rows = ui.moveRows, onRowTap = { ply ->
+                                if (ui.isReviewing) {
+                                    viewModel.seekReview(ply)
+                                } else {
+                                    viewModel.enterReview(ReviewEntry.GAME_SCREEN)
+                                    viewModel.seekReview(ply)
+                                }
+                            })
+                        }
+                        if (!ui.isReviewing) {
+                            GameActions(state = ui, viewModel = viewModel)
+                        }
                     }
-                    if (!ui.isReviewing) {
-                        GameActions(state = ui, viewModel = viewModel)
-                    }
-                }
             }
         } else {
-            // Compact portrait: traditional vertical stack.
+            // Compact portrait: traditional vertical stack — bar, opponent, board, player, actions.
+            // Here the bar stays above the board because the board is *width*-bound, so trading its
+            // height for a control column would cost the board and buy nothing.
+            topBar()
+
             PlayerBar(
                 state = ui,
                 side = topPlayerSide,
@@ -494,7 +543,7 @@ private fun BarButton(text: String, accent: Boolean, onClick: () -> Unit) {
                 1.dp,
                 if (accent) AppColors.BorderAccent else AppColors.BorderSubtle
             )
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 5.dp)
     )
 }
@@ -510,12 +559,23 @@ private fun MoveListPanel(rows: List<MoveListRow>, onRowTap: (Int) -> Unit) {
     ) {
         items(count = rows.size) { index ->
             val row = rows[index]
+            val san = buildString {
+                row.whiteSan?.let { append(it) }
+                row.blackSan?.let { append(" ").append(it) }
+            }.ifEmpty { "—" }
+            val rowLabel = stringResource(R.string.cd_move_list_row, row.moveNumber, san)
+
             Column(
                 modifier = Modifier
                     .width(96.dp)
                     .background(AppColors.BgCard)
                     .border(1.dp, AppColors.BorderSubtle)
+                    // A 96dp-wide tile is well under the 48dp touch target only in the vertical axis, but
+                    // it had no name at all: the crawler matched it as an unlabelled clickable, and
+                    // TalkBack read the move number and SAN as two separate fragments of text.
+                    .semantics { contentDescription = rowLabel }
                     .clickable(
+                        role = Role.Button,
                         onClick = {
                             // Tapping a row jumps to the position after the later of its two plies.
                             onRowTap(row.blackPly ?: row.whitePly ?: 0)
@@ -530,10 +590,7 @@ private fun MoveListPanel(rows: List<MoveListRow>, onRowTap: (Int) -> Unit) {
                     color = AppColors.TextMuted
                 )
                 Text(
-                    text = buildString {
-                        row.whiteSan?.let { append(it) }
-                        row.blackSan?.let { append(" ").append(it) }
-                    }.ifEmpty { "—" },
+                    text = san,
                     style = AppType.Body,
                     color = AppColors.TextPrimary,
                     maxLines = 2

@@ -26,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -179,6 +180,13 @@ fun PromotionDialog(
                     Box(
                         modifier = Modifier
                             .weight(1f)
+                            // The label is declared on the clickable node itself. Putting it only on
+                            // the glyph's Text, as this did before, was a bug: [clearAndSetSemantics]
+                            // marks that node as un-mergeable, so the clickable Box inherited nothing
+                            // and reported an empty description — exactly the `CLASS='android.view.View',
+                            // DESC='', CLICKABLE='true'` shape Firebase Robo's sweep matched, and the
+                            // shape TalkBack reads as "button" with no name.
+                            .semantics { contentDescription = tileLabel }
                             .clip(AppShape.Button)
                             .background(AppColors.BgCard)
                             .border(1.dp, AppColors.BorderAccent, shape = AppShape.Button)
@@ -193,9 +201,10 @@ fun PromotionDialog(
                     ) {
                         Text(
                             text = Piece.glyph(Piece.of(sidePieceColor, type)),
-                            // Text has no contentDescription parameter; the glyph is decorative and
-                            // the tile's spoken label is the localised "Promote to Queen" text.
-                            modifier = Modifier.clearAndSetSemantics { contentDescription = tileLabel },
+                            // The glyph itself stays decorative: cleared rather than merged, so the
+                            // tile is announced once as "Promote to Queen" instead of as a chess
+                            // character followed by its label.
+                            modifier = Modifier.clearAndSetSemantics { },
                             style = AppType.ButtonPrimary.copy(fontSize = 30.sp),
                             color = glyphColor,
                             maxLines = 1

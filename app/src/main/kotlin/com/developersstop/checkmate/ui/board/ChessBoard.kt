@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.developersstop.checkmate.engine.Color as EngineColor
 import com.developersstop.checkmate.engine.Move
 import com.developersstop.checkmate.engine.Square
+import com.developersstop.checkmate.ui.adaptive.maxBoardSideFor
 import com.developersstop.checkmate.ui.theme.AppShape
 import com.developersstop.checkmate.ui.theme.BoardPalette
 import com.developersstop.checkmate.ui.theme.CheckmateTheme
@@ -91,9 +92,14 @@ fun ChessBoard(
         // Board side = frame minus the two rails per axis. `minOf` guards a host that is wider than
         // tall (and a bounded maxWidth with an unbounded maxHeight, which is what a Column gives);
         // both axes unbounded means there is no square to draw, so fall back to 0 rather than crash.
+        val window = CheckmateTheme.window
+        val maxBoardSide = maxBoardSideFor(window.widthBand)
         val boardSide: Dp = when {
             maxWidth == Dp.Infinity && maxHeight == Dp.Infinity -> 0.dp
-            else -> (minOf(maxWidth, maxHeight) - rail * 2).coerceAtLeast(0.dp)
+            else -> {
+                val availableSide = (minOf(maxWidth, maxHeight) - rail * 2).coerceAtLeast(0.dp)
+                availableSide.coerceAtMost(maxBoardSide)
+            }
         }
         val boardSidePx = with(density) { boardSide.toPx() }
 

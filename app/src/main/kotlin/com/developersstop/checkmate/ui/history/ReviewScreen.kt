@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -27,6 +28,7 @@ import com.developersstop.checkmate.ui.components.ActionTile
 import com.developersstop.checkmate.ui.components.IconIconButton
 import com.developersstop.checkmate.ui.theme.AppColors
 import com.developersstop.checkmate.ui.theme.AppType
+import com.developersstop.checkmate.ui.adaptive.maxContentWidthFor
 import com.developersstop.checkmate.ui.theme.CheckmateTheme
 
 /**
@@ -72,9 +74,18 @@ fun ReviewScreen(
     val displayed = positions[plyIndex]
     val lastMove: Move? = loaded.plies.getOrNull(plyIndex - 1)?.move
 
+    // Cap and centre the review column so a wide window does not stretch the board and its
+    // controls across the whole screen; phones are narrower than the cap so they see no change.
+    val maxWidth = maxContentWidthFor(CheckmateTheme.window.widthBand)
+
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter
+    ) {
     Column(
         modifier = Modifier
-            .fillMaxSize()
+            .fillMaxWidth()
+            .widthIn(max = maxWidth)
             .padding(horizontal = spacing.screenHorizontal, vertical = spacing.screenVertical),
         verticalArrangement = Arrangement.spacedBy(spacing.gameGap)
     ) {
@@ -145,5 +156,6 @@ fun ReviewScreen(
                 enabled = ply < positions.size - 1
             )
         }
+    }
     }
 }

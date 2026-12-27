@@ -4,16 +4,19 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
@@ -27,6 +30,7 @@ import com.developersstop.checkmate.ui.components.PillButton
 import com.developersstop.checkmate.ui.theme.AppColors
 import com.developersstop.checkmate.ui.theme.AppShape
 import com.developersstop.checkmate.ui.theme.AppType
+import com.developersstop.checkmate.ui.adaptive.maxContentWidthFor
 import com.developersstop.checkmate.ui.theme.CheckmateTheme
 
 /**
@@ -46,9 +50,18 @@ fun RulesScreen(
     val spacing = CheckmateTheme.spacing
     val selectedCategory = state.selectedRuleCategory
 
+    // Cap the rules column so a desktop window does not stretch the reference's single
+    // phone-width cards across the screen; phones are narrower than the cap so they see no change.
+    val maxWidth = maxContentWidthFor(CheckmateTheme.window.widthBand)
+
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter
+    ) {
     Column(
         modifier = Modifier
-            .fillMaxSize()
+            .fillMaxWidth()
+            .widthIn(max = maxWidth)
             .padding(horizontal = spacing.screenHorizontal, vertical = spacing.screenVertical),
         verticalArrangement = Arrangement.spacedBy(spacing.screenGap)
     ) {
@@ -105,6 +118,7 @@ fun RulesScreen(
                 }
             }
         }
+    }
     }
 }
 

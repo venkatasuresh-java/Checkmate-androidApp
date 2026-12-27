@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -41,6 +43,7 @@ import com.developersstop.checkmate.ui.components.SwitchRow
 import com.developersstop.checkmate.ui.theme.AppColors
 import com.developersstop.checkmate.ui.theme.AppShape
 import com.developersstop.checkmate.ui.theme.BoardPalette
+import com.developersstop.checkmate.ui.adaptive.maxContentWidthFor
 import com.developersstop.checkmate.ui.theme.CheckmateTheme
 
 /**
@@ -62,27 +65,36 @@ fun SettingsScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val spacing = CheckmateTheme.spacing
+    // The settings card is a single phone-width column; capping it keeps wide windows from
+    // stretching the reference's dense rows across a desktop window.
+    val maxWidth = maxContentWidthFor(CheckmateTheme.window.widthBand)
     var showResetConfirm by remember { mutableStateOf(false) }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = spacing.screenHorizontal, vertical = spacing.screenVertical),
-        verticalArrangement = Arrangement.spacedBy(spacing.screenGap)
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter
     ) {
-        SettingsTopBar(onBack = onBack)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .widthIn(max = maxWidth)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = spacing.screenHorizontal, vertical = spacing.screenVertical),
+            verticalArrangement = Arrangement.spacedBy(spacing.screenGap)
+        ) {
+            SettingsTopBar(onBack = onBack)
 
-        GameplayCard(state = state, viewModel = viewModel)
-        AudioCard(state = state, viewModel = viewModel)
-        AppearanceCard(state = state, onThemeSelected = { palette ->
-            viewModel.setBoardTheme(palette)
-        })
-        AboutCard(
-            state = state,
-            onCycleDefaultTime = viewModel::cycleDefaultTime,
-            onResetStatistics = { showResetConfirm = true }
-        )
+            GameplayCard(state = state, viewModel = viewModel)
+            AudioCard(state = state, viewModel = viewModel)
+            AppearanceCard(state = state, onThemeSelected = { palette ->
+                viewModel.setBoardTheme(palette)
+            })
+            AboutCard(
+                state = state,
+                onCycleDefaultTime = viewModel::cycleDefaultTime,
+                onResetStatistics = { showResetConfirm = true }
+            )
+        }
     }
 
     // Reset Statistics confirms in place, as the reference's showConfirmDialog did; the callback

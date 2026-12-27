@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,6 +36,7 @@ import com.developersstop.checkmate.domain.metrics.PerfTelemetry
 import com.developersstop.checkmate.domain.session.EndReason
 import com.developersstop.checkmate.domain.session.MatchOutcome
 import com.developersstop.checkmate.ui.components.AppCard
+import com.developersstop.checkmate.ui.adaptive.maxContentWidthFor
 import com.developersstop.checkmate.ui.components.IconIconButton
 import com.developersstop.checkmate.ui.theme.AppColors
 import com.developersstop.checkmate.ui.theme.AppShape
@@ -85,9 +87,18 @@ fun HistoryScreen(
         }
     }
 
+    // Cap the record column so a desktop window does not stretch the reference's phone-width
+    // cards across the screen; phones are narrower than the cap so they see no change.
+    val maxWidth = maxContentWidthFor(CheckmateTheme.window.widthBand)
+
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter
+    ) {
     Column(
         modifier = Modifier
-            .fillMaxSize()
+            .fillMaxWidth()
+            .widthIn(max = maxWidth)
             .padding(horizontal = spacing.screenHorizontal, vertical = spacing.screenVertical),
         verticalArrangement = Arrangement.spacedBy(spacing.screenGap)
     ) {
@@ -124,6 +135,7 @@ fun HistoryScreen(
                 onClearHistory = viewModel::clearHistory
             )
         }
+    }
     }
 }
 

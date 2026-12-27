@@ -7,11 +7,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -202,5 +205,62 @@ private fun NavItem(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
+    }
+}
+
+/**
+ * Side-by-side variant of [BottomNavBar]: the same two tabs rendered vertically in a left-hand
+ * rail, for medium and expanded windows where a footer bar would waste space the content could
+ * use. The reference had no rail (it is a phone-first web build); this mirrors Material's
+ * navigation-rail treatment of the same two destinations so the app reads natively on tablets,
+ * unfolded foldables and desktop windows.
+ *
+ * [currentRoute] and the callbacks have the same contract as [BottomNavBar]: the tab is
+ * highlighted only on the two routes that own a tab, and the caller decides when the rail is
+ * visible (it is hidden during a live match, exactly like the bar).
+ */
+@Composable
+fun NavRail(
+    currentRoute: String,
+    onHistory: () -> Unit,
+    onRules: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .width(72.dp)
+            .fillMaxHeight()
+            .background(AppColors.BgApp)
+            .padding(vertical = 8.dp)
+    ) {
+        // The rail's right-edge hairline, the mirror of the bar's top-edge `.border-top`.
+        Spacer(
+            modifier = Modifier
+                .width(1.dp)
+                .fillMaxHeight()
+                .background(AppColors.BorderSubtle)
+        )
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight(),
+            verticalArrangement = Arrangement.SpaceEvenly,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            NavItem(
+                glyph = "🕒",
+                label = stringResource(R.string.game_history),
+                a11yLabel = stringResource(R.string.cd_nav_history),
+                selected = currentRoute == "history",
+                onClick = onHistory
+            )
+            NavItem(
+                glyph = "📖",
+                label = stringResource(R.string.cd_nav_rules),
+                a11yLabel = stringResource(R.string.cd_nav_rules),
+                selected = currentRoute == "rules",
+                onClick = onRules
+            )
+        }
     }
 }

@@ -6,13 +6,27 @@
     <uses-permission android:name="android.permission.VIBRATE" />
 
     <!-- Everything is offline local play: no INTERNET permission is requested. -->
+
+    <!-- Touchscreen is no longer a hard requirement. Every control here is a plain clickable node,
+         so a mouse or trackpad drives the app just as well, and declaring a touchscreen as required
+         hid the app from pointer-only form factors (desktop windows, some TV and Auto displays). -->
     <uses-feature
         android:name="android.hardware.touchscreen"
-        android:required="true" />
+        android:required="false" />
 
+    <!-- Resizable on every screen size: the app was locked to portrait, which letterboxed it with
+         black bars on tablets, unfolded foldables, desktop windows and any split-screen pairing. The
+         layouts now size themselves from the window (ui/adaptive/AdaptiveLayout.kt) instead of
+         assuming a 360x640 phone.
+
+         android:configChanges is deliberately NOT declared here. Suppressing recreation would hide
+         state-loss bugs instead of fixing them, block adaptive resource reloading and stop the process
+         restarting. State that must survive a rotation/resize lives in ViewModels (session, settings,
+         history) and in rememberSaveable / rememberLazy*State, not in a suppressed recreation. -->
     <application
         android:name=".CheckmateApp"
         android:allowBackup="true"
+        android:resizeableActivity="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
@@ -28,15 +42,19 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode"
             android:launchMode="singleTask"
-            android:screenOrientation="portrait"
             android:theme="@style/Theme.CheckMate.Splash"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
+            <!-- No aspect-ratio restriction either. The board sizes itself as min(width, height) of
+                 whatever box it is given (ui/board/ChessBoard.kt) and every screen now reads the
+                 window's own dimensions, so a 16:9 landscape window, a 3:2 foldable and a narrow
+                 split-screen half are all valid shapes for this layout. Declaring a minimum ratio
+                 would re-introduce the letterboxing this step removes. -->
         </activity>
     </application>
 </manifest>

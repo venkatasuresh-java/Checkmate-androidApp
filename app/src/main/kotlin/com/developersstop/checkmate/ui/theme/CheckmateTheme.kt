@@ -9,6 +9,9 @@ import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.developersstop.checkmate.ui.adaptive.LocalWindowProfile
+import com.developersstop.checkmate.ui.adaptive.WindowProfile
+import com.developersstop.checkmate.ui.adaptive.rememberWindowProfile
 
 /**
  * Spacing taken from the reference's padding/gap values so card density matches the web layout.
@@ -81,8 +84,9 @@ val LocalAppSpacing: ProvidableCompositionLocal<AppSpacing> =
 
 /**
  * Single import point for screens: `CheckmateTheme.palette` for board colours,
- * `CheckmateTheme.spacing` for gaps, and [AppColors] directly for chrome colours since they do
- * not change at runtime.
+ * `CheckmateTheme.spacing` for gaps, `CheckmateTheme.window` for the measured window and the layout
+ * decisions derived from it, and [AppColors] directly for chrome colours since they do not change at
+ * runtime.
  */
 object CheckmateTheme {
     val palette: BoardPalette
@@ -90,6 +94,9 @@ object CheckmateTheme {
 
     val spacing: AppSpacing
         @Composable get() = LocalAppSpacing.current
+
+    val window: WindowProfile
+        @Composable get() = LocalWindowProfile.current
 }
 
 /**
@@ -97,6 +104,11 @@ object CheckmateTheme {
  * surface here is an explicit colour rather than a derived one. There is deliberately no
  * `isSystemInDarkTheme` branch — under a light system theme the app still renders its forest
  * palette, exactly as the HTML does in any browser.
+ *
+ * The window profile is measured once here, from the live Compose host, and handed to every screen
+ * below through [LocalWindowProfile] — see [rememberWindowProfile]. Board sizing and the screens'
+ * wide/compact layout decisions all read that one measurement rather than each inspecting the
+ * configuration for themselves.
  */
 @Composable
 fun CheckmateTheme(
@@ -106,7 +118,8 @@ fun CheckmateTheme(
 ) {
     androidx.compose.runtime.CompositionLocalProvider(
         LocalBoardPalette provides boardPalette,
-        LocalAppSpacing provides spacing
+        LocalAppSpacing provides spacing,
+        LocalWindowProfile provides rememberWindowProfile()
     ) {
         MaterialTheme(
             colorScheme = CheckmateColorScheme,

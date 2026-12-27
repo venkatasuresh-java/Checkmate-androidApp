@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -137,6 +139,9 @@ fun GameScreen(
         return
     }
 
+    val window = CheckmateTheme.window
+    val sideBySide = window.prefersSidePanel
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -153,64 +158,117 @@ fun GameScreen(
         )
 
         val topIsWhite = !ui.flipped
-        PlayerBar(
-            state = ui,
-            side = if (topIsWhite) Color.WHITE else Color.BLACK,
-            modifier = Modifier.fillMaxWidth()
-        )
+        val topPlayerSide = if (topIsWhite) Color.WHITE else Color.BLACK
+        val bottomPlayerSide = if (topIsWhite) Color.BLACK else Color.WHITE
 
-        // The board is the flexible part of the screen: it takes the vertical space left over after
-        // the bars are laid out and centres itself in it. Without the weight the Column stacked
-        // every row from the top, so the board sat just under the player bar with all the slack
-        // dumped below the action tiles. ChessBoard sizes itself as min(width, height) of the box it
-        // is given, so a tall box yields a square that is width-limited on a phone and
-        // height-limited in landscape — which is what keeps it centred on both.
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-            contentAlignment = Alignment.Center
-        ) {
-            ChessBoard(
-                board = ui.position.board,
-                flipped = ui.flipped,
-                selectedSquare = ui.selectedSquare,
-                legalTargets = ui.legalTargets,
-                lastMove = ui.lastMove,
-                checkSquare = ui.checkSquare,
-                showLegalMoves = ui.showLegalMoves,
-                pendingTargetSquare = ui.pendingTargetSquare,
-                interactive = ui.boardInteractive,
-                onSquareTap = viewModel::onSquareTapped,
-                // fillMaxWidth rather than fillMaxSize: [ChessBoard] wraps its own 1:1 frame, so it
-                // must not be stretched to the box's full height or the rails would sit at the ends
-                // of an area taller than the board. Height still reaches the board through
-                // BoxWithConstraints' maxHeight, which is what caps it in landscape.
+        if (sideBySide) {
+            // Tablet / landscape: board on the left, control column on the right.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    ChessBoard(
+                        board = ui.position.board,
+                        flipped = ui.flipped,
+                        selectedSquare = ui.selectedSquare,
+                        legalTargets = ui.legalTargets,
+                        lastMove = ui.lastMove,
+                        checkSquare = ui.checkSquare,
+                        showLegalMoves = ui.showLegalMoves,
+                        pendingTargetSquare = ui.pendingTargetSquare,
+                        interactive = ui.boardInteractive,
+                        onSquareTap = viewModel::onSquareTapped,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        // On a short landscape window the bars + move list + tiles can exceed the
+                        // board's height; let the control column scroll rather than clip the tiles.
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(spacing.gameGap)
+                ) {
+                    PlayerBar(state = ui, side = topPlayerSide, modifier = Modifier.fillMaxWidth())
+                    PlayerBar(state = ui, side = bottomPlayerSide, modifier = Modifier.fillMaxWidth())
+                    ConditionalBars(state = ui, viewModel = viewModel, onExitReview = onExitReview)
+                    if (ui.showMoveList) {
+                        MoveListPanel(rows = ui.moveRows, onRowTap = { ply ->
+                            if (ui.isReviewing) {
+                                viewModel.seekReview(ply)
+                            } else {
+                                viewModel.enterReview(ReviewEntry.GAME_SCREEN)
+                                viewModel.seekReview(ply)
+                            }
+                        })
+                    }
+                    if (!ui.isReviewing) {
+                        GameActions(state = ui, viewModel = viewModel)
+                    }
+                }
+            }
+        } else {
+            // Compact portrait: traditional vertical stack.
+            PlayerBar(
+                state = ui,
+                side = topPlayerSide,
                 modifier = Modifier.fillMaxWidth()
             )
-        }
 
-        PlayerBar(
-            state = ui,
-            side = if (topIsWhite) Color.BLACK else Color.WHITE,
-            modifier = Modifier.fillMaxWidth()
-        )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                contentAlignment = Alignment.Center
+            ) {
+                ChessBoard(
+                    board = ui.position.board,
+                    flipped = ui.flipped,
+                    selectedSquare = ui.selectedSquare,
+                    legalTargets = ui.legalTargets,
+                    lastMove = ui.lastMove,
+                    checkSquare = ui.checkSquare,
+                    showLegalMoves = ui.showLegalMoves,
+                    pendingTargetSquare = ui.pendingTargetSquare,
+                    interactive = ui.boardInteractive,
+                    onSquareTap = viewModel::onSquareTapped,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
 
-        ConditionalBars(state = ui, viewModel = viewModel, onExitReview = onExitReview)
+            PlayerBar(
+                state = ui,
+                side = bottomPlayerSide,
+                modifier = Modifier.fillMaxWidth()
+            )
 
-        if (ui.showMoveList) {
-            MoveListPanel(rows = ui.moveRows, onRowTap = { ply ->
-                if (ui.isReviewing) {
-                    viewModel.seekReview(ply)
-                } else {
-                    viewModel.enterReview(ReviewEntry.GAME_SCREEN)
-                    viewModel.seekReview(ply)
-                }
-            })
-        }
+            ConditionalBars(state = ui, viewModel = viewModel, onExitReview = onExitReview)
 
-        if (!ui.isReviewing) {
-            GameActions(state = ui, viewModel = viewModel)
+            if (ui.showMoveList) {
+                MoveListPanel(rows = ui.moveRows, onRowTap = { ply ->
+                    if (ui.isReviewing) {
+                        viewModel.seekReview(ply)
+                    } else {
+                        viewModel.enterReview(ReviewEntry.GAME_SCREEN)
+                        viewModel.seekReview(ply)
+                    }
+                })
+            }
+
+            if (!ui.isReviewing) {
+                GameActions(state = ui, viewModel = viewModel)
+            }
         }
     }
 

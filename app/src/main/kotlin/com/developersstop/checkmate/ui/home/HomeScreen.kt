@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -40,6 +41,7 @@ import com.developersstop.checkmate.ui.components.SectionLabel
 import com.developersstop.checkmate.ui.theme.AppColors
 import com.developersstop.checkmate.ui.theme.AppShape
 import com.developersstop.checkmate.ui.theme.AppType
+import com.developersstop.checkmate.ui.adaptive.maxContentWidthFor
 import com.developersstop.checkmate.ui.theme.CheckmateTheme
 
 /**
@@ -58,29 +60,39 @@ fun HomeScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val spacing = CheckmateTheme.spacing
+    // Cap the card column so a desktop / 10" window does not stretch the reference's single
+    // phone-width cards across the whole screen; phones are narrower than the cap so they see no
+    // change. The scrollable column is centred inside a full-height box.
+    val maxWidth = maxContentWidthFor(CheckmateTheme.window.widthBand)
     var showCustomTimer by remember { mutableStateOf(false) }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = spacing.screenHorizontal, vertical = spacing.screenVertical),
-        verticalArrangement = Arrangement.spacedBy(spacing.screenGap)
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter
     ) {
-        AppTopBar(onOpenSettings = onOpenSettings)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .widthIn(max = maxWidth)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = spacing.screenHorizontal, vertical = spacing.screenVertical),
+            verticalArrangement = Arrangement.spacedBy(spacing.screenGap)
+        ) {
+            AppTopBar(onOpenSettings = onOpenSettings)
 
-        state.resume?.let { resume ->
-            ResumeCard(resume = resume, onResume = onResumeMatch)
+            state.resume?.let { resume ->
+                ResumeCard(resume = resume, onResume = onResumeMatch)
+            }
+
+            NewMatchCard(
+                state = state,
+                viewModel = viewModel,
+                onStart = onStartMatch,
+                onOpenCustomTimer = { showCustomTimer = true }
+            )
+
+            LockedAiCard()
         }
-
-        NewMatchCard(
-            state = state,
-            viewModel = viewModel,
-            onStart = onStartMatch,
-            onOpenCustomTimer = { showCustomTimer = true }
-        )
-
-        LockedAiCard()
     }
 
     // The reference's `openCustomTimer()` prompt: tapping "Custom Timer" asks for 1-180 minutes

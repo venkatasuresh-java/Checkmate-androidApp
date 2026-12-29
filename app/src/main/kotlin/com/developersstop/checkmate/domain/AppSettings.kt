@@ -1,3 +1,4 @@
+
 package com.developersstop.checkmate.domain
 
 import com.developersstop.checkmate.ui.theme.BoardPalette
@@ -13,22 +14,32 @@ import com.developersstop.checkmate.ui.theme.BoardPalette
 data class AppSettings(
     /** Rotate the board after each turn in two-player mode. */
     val autoFlip: Boolean = false,
+
     /** Require a confirm tap before a move is played. */
     val moveConfirm: Boolean = false,
+
     /** Draw legal-move dots/rings when a piece is selected. */
     val showLegalMoves: Boolean = true,
+
     val sound: Boolean = true,
     val haptics: Boolean = true,
+
     /** One of the [BoardPalette] ids: forest, wood, slate, blue. */
     val boardThemeId: String = BoardPalette.Forest.id,
+
     /** 0 means Unlimited. Preset ladder used by the settings cycle: 0, 3, 5, 10, 15. */
     val defaultMinutes: Int = 10,
+
     val rulesBookmarked: Boolean = false,
     val whiteName: String = "Player 1",
-    val blackName: String = "Player 2"
+    val blackName: String = "Player 2",
+
+    /** Allow the app to rotate between portrait and landscape. */
+    val landscapeMode: Boolean = false
 ) {
     /** Board colours for the current theme id. Unknown ids fall back to Forest. */
-    val boardPalette: BoardPalette get() = BoardPalette.fromId(boardThemeId)
+    val boardPalette: BoardPalette
+        get() = BoardPalette.fromId(boardThemeId)
 
     companion object {
         /** The reference's `cycleDefaultTime` ladder. */
@@ -48,6 +59,7 @@ fun cleanPlayerName(raw: String, fallback: String): String {
     val cleaned = raw
         .replace(Regex("""\((White|Black)\)""", RegexOption.IGNORE_CASE), "")
         .trim()
+
     return cleaned.ifEmpty { fallback }
 }
 

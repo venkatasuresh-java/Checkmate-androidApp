@@ -1,3 +1,4 @@
+
 package com.developersstop.checkmate.data.prefs
 
 import android.content.Context
@@ -15,21 +16,21 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 /**
- * Backing store for [AppSettings], the Android equivalent of the reference's single
- * `cm_v2_settings` localStorage blob.
+ * Backing store for [AppSettings].
  *
- * Preferences are stored as individual keys rather than one serialized string, because DataStore
- * merges concurrent writers per key and a future field then cannot clobber an unrelated one.
- *
- * Reads never throw: every key falls back to [AppSettings]'s default, so a preferences file
- * written by an older build (or half-written by a crash) still produces a valid settings object.
+ * Preferences are stored as individual keys so updating one setting does not
+ * require serializing the entire settings object.
  */
-private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "checkmate_settings")
+private val Context.settingsDataStore: DataStore<Preferences> by
+preferencesDataStore(name = "checkmate_settings")
 
-class SettingsDataStore(private val context: Context) {
+class SettingsDataStore(
+    context: Context,
+    private val dataStore: DataStore<Preferences> = context.settingsDataStore
+) {
 
-    /** Hot settings stream; the UI collects this so a toggle applies immediately everywhere. */
-    val settings: Flow<AppSettings> = context.settingsDataStore.data.map { preferences ->
+    /** Hot settings stream; UI collects this to apply changes immediately. */
+    val settings: Flow<AppSettings> = dataStore.data.map { preferences ->
         AppSettings(
             autoFlip = preferences[SettingsKeys.AUTO_FLIP] ?: false,
             moveConfirm = preferences[SettingsKeys.MOVE_CONFIRM] ?: false,
@@ -40,23 +41,17 @@ class SettingsDataStore(private val context: Context) {
             defaultMinutes = preferences[SettingsKeys.DEFAULT_MINUTES] ?: 10,
             rulesBookmarked = preferences[SettingsKeys.RULES_BOOKMARKED] ?: false,
             whiteName = preferences[SettingsKeys.WHITE_NAME] ?: "Player 1",
-            blackName = preferences[SettingsKeys.BLACK_NAME] ?: "Player 2"
+            blackName = preferences[SettingsKeys.BLACK_NAME] ?: "Player 2",
+            landscapeMode = preferences[SettingsKeys.LANDSCAPE_MODE] ?: false
         )
     }
 
-    /**
-     * One-shot read, for code that needs settings before building a match.
-     *
-     * [DataStore.data] is a hot flow that never completes, so the stdlib [Flow.first] is the right
-     * primitive: it takes the current state and cancels the collection. A hand-rolled
-     * `firstOrNull` over `collect` would not cancel, and a DataStore flow keeps emitting on every
-     * write, so that version would hang.
-     */
+    /** Read the current settings once. */
     suspend fun readSettings(): AppSettings = settings.first()
 
-    /** Replace the whole settings record. Used by the settings screen's toggles. */
+    /** Replace all stored settings. */
     suspend fun writeSettings(settings: AppSettings) {
-        context.settingsDataStore.edit { preferences ->
+        dataStore.edit { preferences ->
             preferences[SettingsKeys.AUTO_FLIP] = settings.autoFlip
             preferences[SettingsKeys.MOVE_CONFIRM] = settings.moveConfirm
             preferences[SettingsKeys.SHOW_LEGAL_MOVES] = settings.showLegalMoves
@@ -67,28 +62,18 @@ class SettingsDataStore(private val context: Context) {
             preferences[SettingsKeys.RULES_BOOKMARKED] = settings.rulesBookmarked
             preferences[SettingsKeys.WHITE_NAME] = settings.whiteName
             preferences[SettingsKeys.BLACK_NAME] = settings.blackName
+            preferences[SettingsKeys.LANDSCAPE_MODE] = settings.landscapeMode
         }
     }
 
-    /** Write a single field, so flipping one switch does not rewrite unrelated values. */
+    /** Update settings while preserving fields not changed by the transform. */
     suspend fun update(transform: (AppSettings) -> AppSettings) {
         val current = readSettings()
         writeSettings(transform(current))
     }
 }
 
-/**
- * DataStore keys for [AppSettings]. Declared at file scope (private, so nothing outside this file
- * sees it) so both the [SettingsDataStore.settings] flow and [SettingsDataStore.writeSettings]
- * resolve every reference, and typed to match exactly how each field is read and written.
- *
- * Named distinctly from the active-game keys so the two file-scope holders in this package cannot
- * shadow each other.
- *
- * Keys are short because they are stored verbatim in the preferences file and appear in
- * bug reports and adb dumps. Names must never be reused for a different meaning: an old
- * file would silently supply the wrong type.
- */
+/** Typed DataStore keys for AppSettings. */
 private object SettingsKeys {
     val AUTO_FLIP = booleanPreferencesKey("auto_flip")
     val MOVE_CONFIRM = booleanPreferencesKey("move_confirm")
@@ -100,4 +85,5 @@ private object SettingsKeys {
     val RULES_BOOKMARKED = booleanPreferencesKey("rules_bookmarked")
     val WHITE_NAME = stringPreferencesKey("white_name")
     val BLACK_NAME = stringPreferencesKey("black_name")
+    val LANDSCAPE_MODE = booleanPreferencesKey("landscape_mode")
 }

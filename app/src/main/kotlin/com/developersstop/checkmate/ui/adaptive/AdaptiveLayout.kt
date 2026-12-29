@@ -3,10 +3,8 @@ package com.developersstop.checkmate.ui.adaptive
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ProvidableCompositionLocal
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -108,25 +106,24 @@ val LocalWindowProfile: ProvidableCompositionLocal<WindowProfile> =
 /**
  * The live window's profile.
  *
- * Reads `LocalView` rather than `LocalConfiguration`: LocalConfiguration reports the *display*, so in
- * split-screen, on a desktop window, or in a multi-window pairing it reports a room this app does not
- * actually have. LocalView.width/height report the app's own container, which is the box the layouts
- * must fit.
+ * Reads [androidx.compose.ui.platform.LocalConfiguration]'s `screenWidthDp`/`screenHeightDp` rather
+ * than `LocalView.width/height`: the view's size fields are plain (non-observable) fields that still
+ * read 0 at the moment the theme composes — the very top of the tree, before the ComposeView has been
+ * measured — and nothing recomposes the reader afterwards, so a profile captured there is a 0x0
+ * Compact that every landscape screen then renders its portrait layout for. `LocalConfiguration` is
+ * an observed CompositionLocal: it carries the activity's current orientation and window size from
+ * the first composition, and it recomposes readers on rotation or window resize.
  *
- * The defaults above are the fallback, not a guess baked into a screen: `LocalWindowProfile`'s default
- * exists only for a composable rendered outside a theme (a bare `@Preview`), and it is a real phone size.
+ * The defaults on [LocalWindowProfile] remain the fallback for a composable rendered outside a theme
+ * (a bare `@Preview`).
  */
 @Composable
 fun rememberWindowProfile(): WindowProfile {
-    val view = LocalView.current
-    val density = LocalDensity.current
-    return remember(view.width, view.height, density.density) {
-        WindowProfile.fromContainerPx(
-            containerWidthPx = view.width,
-            containerHeightPx = view.height,
-            density = density,
-        )
-    }
+    val configuration = LocalConfiguration.current
+    return WindowProfile(
+        width = configuration.screenWidthDp.dp,
+        height = configuration.screenHeightDp.dp
+    )
 }
 
 // ── Pure decision functions ──────────────────────────────────────────────────────

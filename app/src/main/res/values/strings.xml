@@ -190,6 +190,10 @@
     <string name="opt_haptics">Haptic feedback</string>
     <string name="opt_haptics_desc">Vibrate on moves and captures</string>
 
+    <!-- Screen orientation -->
+    <string name="opt_landscape_mode">Landscape mode</string>
+    <string name="opt_landscape_mode_desc">Allow the app to rotate between portrait and landscape</string>
+
     <string name="board_theme">Board theme</string>
     <string name="theme_forest">Forest green</string>
     <string name="theme_wood">Classic wood</string>

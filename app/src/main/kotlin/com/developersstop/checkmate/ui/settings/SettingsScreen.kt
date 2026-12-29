@@ -1,3 +1,4 @@
+
 package com.developersstop.checkmate.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
@@ -96,7 +97,8 @@ fun SettingsScreen(
             AboutCard(
                 state = state,
                 onCycleDefaultTime = viewModel::cycleDefaultTime,
-                onResetStatistics = { showResetConfirm = true }
+                onResetStatistics = { showResetConfirm = true },
+                onLandscapeModeChange = viewModel::setLandscapeMode
             )
         }
     }
@@ -126,9 +128,6 @@ fun SettingsScreen(
             color = AppColors.Accent,
             modifier = Modifier
                 .fillMaxWidth()
-                // The visible text merges into the clickable node, so the node is not nameless — but its
-                // only announced action would be "double tap to activate", which does not say what it
-                // does. This is a dismiss control, and that is worth stating.
                 .semantics { contentDescription = "$message — $dismissLabel" }
                 .clickable(onClick = viewModel::consumeResetMessage)
                 .padding(horizontal = 16.dp, vertical = 8.dp)
@@ -199,8 +198,6 @@ private fun AudioCard(state: SettingsUiState, viewModel: SettingsViewModel) {
         )
         SwitchRow(
             title = stringResource(R.string.opt_haptics),
-            // On a device with no vibrator the description explains why the switch is inert,
-            // instead of silently accepting a preference with no effect.
             description = if (state.hapticsSupported) {
                 stringResource(R.string.opt_haptics_desc)
             } else {
@@ -216,8 +213,6 @@ private fun AudioCard(state: SettingsUiState, viewModel: SettingsViewModel) {
 
 @Composable
 private fun AppearanceCard(state: SettingsUiState, onThemeSelected: (BoardPalette) -> Unit) {
-    val spacing = CheckmateTheme.spacing
-
     AppCard(modifier = Modifier.fillMaxWidth()) {
         SectionLabel(text = stringResource(R.string.group_appearance))
 
@@ -280,8 +275,6 @@ private fun ThemeChip(
     val background = if (selected) AppColors.AccentDim else AppColors.BgApp
     val border = if (selected) AppColors.BorderAccent else AppColors.BorderSubtle
     val textColor = if (selected) AppColors.TextPrimary else AppColors.TextSecondary
-    // Resolved outside the semantics block: [stringResource] is only callable from a composable body,
-    // not from the SemanticsPropertyReceiver lambda.
     val unselectedLabel = stringResource(R.string.cd_board_theme, label)
     val selectedLabel = stringResource(R.string.cd_board_theme_selected, label)
 
@@ -308,8 +301,6 @@ private fun ThemeChip(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        // The swatch is the chip's colour sample, not content: without clearing it, the chip's leading
-        // Spacer is an empty node in the accessibility tree.
         Spacer(
             modifier = Modifier
                 .size(10.dp)
@@ -329,10 +320,18 @@ private fun ThemeChip(
 private fun AboutCard(
     state: SettingsUiState,
     onCycleDefaultTime: () -> Unit,
-    onResetStatistics: () -> Unit
+    onResetStatistics: () -> Unit,
+    onLandscapeModeChange: (Boolean) -> Unit
 ) {
     AppCard(modifier = Modifier.fillMaxWidth()) {
         SectionLabel(text = stringResource(R.string.group_preferences))
+
+        SwitchRow(
+            title = stringResource(R.string.opt_landscape_mode),
+            description = stringResource(R.string.opt_landscape_mode_desc),
+            checked = state.settings.landscapeMode,
+            onCheckedChange = onLandscapeModeChange
+        )
 
         val cycleLabel = stringResource(
             R.string.cd_cycle_default_time,
@@ -347,8 +346,6 @@ private fun AboutCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     modifier = Modifier
-                        // Without this the row announces the current value as text and never says that
-                        // the "›" is a control, let alone what tapping it does.
                         .semantics { contentDescription = cycleLabel }
                         .clickable(role = Role.Button, onClick = onCycleDefaultTime)
                 ) {
@@ -371,8 +368,6 @@ private fun AboutCard(
             title = stringResource(R.string.reset_statistics),
             trailing = {
                 Text(
-                    // A lone "🗑" glyph: TalkBack reads it as the emoji name with no verb, and the
-                    // crawler reads it as an unlabelled clickable. Named here, cleared of the glyph.
                     text = "🗑",
                     style = MaterialTheme.typography.bodyMedium,
                     color = AppColors.TextSecondary,
@@ -387,8 +382,6 @@ private fun AboutCard(
             title = stringResource(R.string.app_version),
             trailing = {
                 Text(
-                    // Read from BuildConfig so the label cannot drift from the version actually
-                    // shipped, which is what the reference's hardcoded "v1.2.4 (Beta)" did.
                     text = stringResource(
                         R.string.app_version_value,
                         com.developersstop.checkmate.BuildConfig.VERSION_NAME

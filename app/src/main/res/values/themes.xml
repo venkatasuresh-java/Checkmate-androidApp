@@ -5,8 +5,8 @@
     These platform themes only need to (a) remove the action bar, (b) set the window background
     to the app's outer colour so there is no white flash on cold start, and (c) host the splash.
 
-    Parent is the platform Theme.Material, not a Material Components theme, so the app does not
-    need the com.google.android.material dependency purely to satisfy a resource reference.
+    Parent is the platform Theme.Material, not a Material Components theme, so the app does
+    not need the com.google.android.material dependency purely to satisfy a resource reference.
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
 
@@ -29,15 +29,9 @@
         <item name="android:windowSoftInputMode">adjustResize</item>
     </style>
 
-    <!--
-        Applied to MainActivity in the manifest; hands off to Theme.CheckMate once the icon
-        is dismissed via installSplashScreen(). If you would rather skip the splash library,
-        point MainActivity's android:theme straight at Theme.CheckMate and remove the
-        splashscreen dependency.
-    -->
     <style name="Theme.CheckMate.Splash" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/bg_app</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_placeholder</item>
         <item name="windowSplashScreenIconBackgroundColor">@color/bg_app</item>
         <item name="postSplashScreenTheme">@style/Theme.CheckMate</item>
     </style>

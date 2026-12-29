@@ -1,3 +1,4 @@
+
 package com.developersstop.checkmate.ui.settings
 
 import androidx.lifecycle.ViewModel
@@ -55,6 +56,9 @@ class SettingsViewModel(
 
     fun setBoardTheme(palette: BoardPalette) = update { it.copy(boardThemeId = palette.id) }
 
+    /** Enable or disable automatic screen rotation between portrait and landscape. */
+    fun setLandscapeMode(enabled: Boolean) = update { it.copy(landscapeMode = enabled) }
+
     /**
      * Cycle the default time control through the reference's ladder 0 → 3 → 5 → 10 → 15, which is
      * what `cycleDefaultTime` did in the web build.
@@ -97,8 +101,10 @@ data class SettingsUiState(
     val loading: Boolean = false,
     val settings: AppSettings = AppSettings(),
     val hapticsSupported: Boolean = true,
+
     /** Transient confirmation shown after Reset Statistics; the screen clears it. */
     val resetMessage: String? = null,
+
     /** Rules screen filter; held here because the bookmark lives in the same store. */
     val selectedRuleCategory: com.developersstop.checkmate.ui.rules.RuleContent.Category =
         com.developersstop.checkmate.ui.rules.RuleContent.Category.BASICS
